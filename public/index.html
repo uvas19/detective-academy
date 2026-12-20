@@ -34,6 +34,23 @@ input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:va
 .chips{display:flex;gap:8px}
 .chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-weight:600;white-space:nowrap}
 </style>
+<style>
+body.gated .nav,body.gated .chips{display:none}
+.ava{display:inline-grid;place-items:center;border-radius:50%;background:var(--foam);flex:none;color:var(--deep)}
+.kidchip{border:0;color:#fff;min-height:0;padding:4px 12px 4px 4px;cursor:pointer}
+.kidchip .ava{background:#fff}
+.picker{text-align:center;padding:30px 0}.picker h1{font-size:clamp(30px,5vw,44px)}
+.kids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:24px}
+.kid{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border-radius:24px;padding:22px 26px;min-width:170px;box-shadow:0 2px 0 var(--line)}
+.kid b{font:800 24px "Baloo 2",sans-serif}.kid:hover{outline:3px solid var(--sun)}
+.kid.add .ava{background:transparent;border:3px dashed var(--line);color:var(--soft)}
+.notice{padding-left:1.2em}.notice li{margin:.35em 0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.chk input{width:22px;height:22px;margin-top:3px;flex:none}
+.avapick{border:0;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}.avapick legend{margin-bottom:6px}
+.avapick input{position:absolute;opacity:0}.avapick label{cursor:pointer;border-radius:50%;padding:3px;border:3px solid transparent}
+.avapick label:has(input:checked){border-color:var(--coral)}.avapick label:has(input:focus-visible){outline:3px solid var(--coral)}
+.kidrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
 <header class="top"><div class="wrap">
   <button class="brand" data-act="go" data-v="home" aria-label="Detective Academy home">
     <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 12h8l3 24H13z" fill="#fff"/><path d="M16 20h8M15 28h10" stroke="#e85a43" stroke-width="3"/><rect x="15" y="6" width="10" height="6" rx="1" fill="#ffc23c"/><path d="M14 6h12l-6-4z" fill="#e85a43"/></svg>
@@ -153,6 +170,7 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size
 </style>
 <div id="pop" role="dialog" aria-label="Word helper"></div>
 <div id="toast" role="status"></div>
+<script>window.DA_CLOUD = true;</script>
 <script>
 // Detective Academy: chapter data. Week 1 = The Lighthouse Code.
 // Splits use "|" between chunks.
@@ -944,11 +962,13 @@ function local(get, val) { try { if (get) return JSON.parse(localStorage.getItem
 function merge(d) { const f = fresh(); return { ...f, ...d, streak: { ...f.streak, ...(d.streak || {}) }, rewards: Array.isArray(d.rewards) && d.rewards.length ? d.rewards : f.rewards }; }
 function save() {
   if (!loaded) return;
+  if (CLOUD) { if (!KID) return; clearTimeout(saveTimer); saveTimer = setTimeout(cloudFlush, 700); return; }
   local(false, S);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flush, 700);
 }
 async function flush() {
+  if (CLOUD) return cloudFlush();
   if (!dbDoc) return;
   if (saving) { again = true; return; }
   saving = true;
@@ -957,6 +977,7 @@ async function flush() {
   if (again) { again = false; flush(); }
 }
 async function boot() {
+  if (CLOUD) return cloudBoot();
   const timer = setTimeout(() => { if (!loaded) useLocal("on this computer"); }, 10000);
   try {
     const cl = self.claude;
@@ -1033,11 +1054,14 @@ Object.assign(SPLITS, EXTRA);
 // ---------- rendering ----------
 function chips() {
   const r = rank();
-  $("#chips").innerHTML = `<span class="chip" title="Stars to spend">${STAR(true, 20)} ${avail()}</span><span class="chip" title="Day streak">${icon("flame", 20)} ${streakNow()}</span><span class="chip" title="Rank">${esc(r.name)}</span>`;
+  $("#chips").innerHTML = `<span class="chip" title="Stars to spend">${STAR(true, 20)} ${avail()}</span><span class="chip" title="Day streak">${icon("flame", 20)} ${streakNow()}</span><span class="chip" title="Rank">${esc(r.name)}</span>${CLOUD && KID ? `<button class="chip kidchip" data-act="switchkid" title="Switch detective">${avatar(KID.avatar, 26)} ${esc(KID.name)}</button>` : ""}`;
   document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.v === U.view || (U.view === "play" && b.dataset.v === "home") ? "page" : "false"));
 }
 function render() {
   if (!loaded) return;
+  document.body.classList.toggle("gated", CLOUD && !!G);
+  if (CLOUD && G) { $("#view").innerHTML = viewGate(); hidePop(); return; }
+  applyQueued();
   chips();
   hidePop();
   const v = U.view;
@@ -1294,19 +1318,20 @@ function submitNotebook() {
 function viewParent() {
   if (!S.pin) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><p>Set a 4-digit PIN so only grown-ups can approve writing and rewards.</p><form data-form="setpin"><label for="pin1">New PIN</label><br><input id="pin1" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required style="width:160px"><div class="actions"><button class="btn">Save PIN</button></div></form></div>`;
   if (!U.parentOk) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><form data-form="pin"><label for="pin2">Enter your PIN</label><br><input id="pin2" inputmode="numeric" maxlength="4" type="password" required style="width:160px"><div class="actions"><button class="btn">Open</button></div></form></div>`;
-  const tabs = [["writing", "Writing to review"], ["claims", "Reward requests"], ["rewards", "Rewards"], ["progress", "Progress"], ["settings", "Settings"]];
+  const tabs = [["writing", "Writing to review"], ["claims", "Reward requests"], ["rewards", "Rewards"], ["progress", "Progress"], ["settings", "Settings"]].concat(CLOUD ? [["family", "Family"]] : []);
   const pendW = CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "pending").length;
   const pendC = S.claims.filter((c) => c.status === "pending").length;
-  return `<h1>Grown-ups</h1><div class="tabs">${tabs.map((t) => `<button data-act="ptab" data-v="${t[0]}" aria-current="${U.ptab === t[0]}">${t[1]}${t[0] === "writing" && pendW ? ` (${pendW})` : ""}${t[0] === "claims" && pendC ? ` (${pendC})` : ""}</button>`).join("")}<button data-act="plock">Lock</button></div><div class="card">${parentTab()}</div>`;
+  return `<h1>Grown-ups${CLOUD && KID ? ` <span class="small muted">\u00b7 viewing ${esc(KID.name)}</span>` : ""}</h1><div class="tabs">${tabs.map((t) => `<button data-act="ptab" data-v="${t[0]}" aria-current="${U.ptab === t[0]}">${t[1]}${t[0] === "writing" && pendW ? ` (${pendW})` : ""}${t[0] === "claims" && pendC ? ` (${pendC})` : ""}</button>`).join("")}<button data-act="plock">Lock</button></div><div class="card">${parentTab()}</div>`;
 }
 function parentTab() {
   const t = U.ptab;
+  if (t === "family" && CLOUD) return familyTab();
   if (t === "writing") {
     const list = CH.filter((c) => peek(c.id).writing);
     if (!list.length) return `<p class="muted">No notebook entries yet.</p>`;
     return list.map((c) => { const w = peek(c.id).writing; return `<div class="item"><div class="q">Day ${c.day}: ${esc(c.title)} \u00b7 ${w.words} / ${c.notebook.target} words \u00b7 <span class="${w.status === "approved" ? "" : "muted"}">${w.status}</span></div>
       <div class="small muted">${esc(c.notebook.prompt)}</div><div class="rule" style="white-space:pre-wrap">${esc(w.text)}</div>
-      ${w.status === "approved" ? "" : `<div class="actions"><button class="btn" data-act="approve" data-id="${c.id}">Approve (+1 star)</button><input id="note-${c.id}" placeholder="Note for a redo, e.g. add one more reason" style="flex:1;min-width:200px"><button class="btn2" data-act="return" data-id="${c.id}">Ask her to fix it</button></div>`}</div>`; }).join("");
+      ${w.status === "approved" ? "" : `<div class="actions"><button class="btn" data-act="approve" data-id="${c.id}">Approve (+1 star)</button><input id="note-${c.id}" placeholder="Note for a redo, e.g. add one more reason" style="flex:1;min-width:200px"><button class="btn2" data-act="return" data-id="${c.id}">Ask for a fix</button></div>`}</div>`; }).join("");
   }
   if (t === "claims") {
     const list = S.claims.slice().reverse();
@@ -1337,6 +1362,187 @@ function parentTab() {
     <h3 class="sec">Start over</h3><p class="small muted">Erases all progress, stars and rewards. Type RESET to confirm.</p><form data-form="reset"><input id="rst" style="width:160px" aria-label="Type RESET"> <button class="btn2">Erase everything</button></form>`;
 }
 
+
+// ---------- family accounts (cloud mode) ----------
+// Active only when the page sets window.DA_CLOUD = true and a backend (cloud.js) provides window.DA_BACKEND.
+const CLOUD = !!self.DA_CLOUD;
+let B = null, FAM = null, KIDS = [], KID = null, synced = null, G = null, AUTHU = null, remoteQ = null, gateMsg = "";
+const KIDKEY = "da-last-kid";
+const AVATARS = ["owl", "key", "flash", "heart", "book", "moon", "map", "medal", "pizza", "film"];
+const GRADES = ["K", "1", "2", "3", "4", "5"];
+const NOTICE_VERSION = "2026-12-v1";
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const who = () => (KID ? KID.name : "Your detective");
+
+function diffPaths(a, b) {
+  const p = {}, keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+  for (const k of keys) {
+    if (k === "pin") continue;
+    if (k === "ch") {
+      const ia = (a && a.ch) || {}, ib = (b && b.ch) || {};
+      for (const id of new Set([...Object.keys(ia), ...Object.keys(ib)])) if (JSON.stringify(ia[id]) !== JSON.stringify(ib[id])) p["state.ch." + id] = ib[id] === undefined ? null : ib[id];
+    } else if (JSON.stringify(a ? a[k] : undefined) !== JSON.stringify(b ? b[k] : undefined)) p["state." + k] = b[k] === undefined ? null : b[k];
+  }
+  return p;
+}
+async function cloudFlush() {
+  if (!KID || !B) return;
+  if (saving) { again = true; return; }
+  saving = true;
+  try {
+    const now = clone(S), paths = diffPaths(synced, now), kidId = KID.id;
+    if ((now.pin || null) !== (FAM.pin || null)) { await B.setPin(now.pin); FAM.pin = now.pin; }
+    if (Object.keys(paths).length) await B.saveKid(kidId, paths);
+    if (KID && KID.id === kidId) synced = now;
+  } catch (e) { toast("Couldn't save just now. It will try again."); setTimeout(() => save(), 5000); }
+  saving = false;
+  if (again) { again = false; cloudFlush(); }
+}
+function gate(name, msg) { G = name; gateMsg = msg || ""; loaded = true; KID = name ? null : KID; render(); }
+async function cloudBoot() {
+  B = self.DA_BACKEND || (await new Promise((r) => addEventListener("da-backend", () => r(self.DA_BACKEND), { once: true })));
+  if (!B || B.error) return gate("error", (B && B.error) || "The app couldn't connect.");
+  B.onAuth(async (u) => {
+    AUTHU = u;
+    if (!u) { KID = null; FAM = null; KIDS = []; return gate("signin"); }
+    gate("loading");
+    try { await afterSignIn(); } catch (e) { gate("error", "Couldn't load your family: " + (e && e.message ? e.message : e)); }
+  });
+}
+async function afterSignIn(pickId) {
+  const r = await B.loadFamily();
+  if (r.status === "notInvited") return gate("invite");
+  if (r.status === "noFamily") return gate("consent");
+  FAM = r.family; KIDS = r.kids || [];
+  if (!KIDS.length) return gate("addkid");
+  const want = pickId || ls(KIDKEY);
+  const k = KIDS.find((x) => x.id === want);
+  if (KIDS.length === 1) return openKid(KIDS[0]);
+  if (pickId && k) return openKid(k);
+  gate("pick");
+}
+function openKid(k) {
+  KID = k; S = merge(k.state || {}); S.pin = FAM.pin || null; synced = clone(S); G = null; loaded = true; remoteQ = null;
+  U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "writing", big: false };
+  ls(KIDKEY, k.id);
+  try { B.watchKid(k.id, onRemote); } catch (e) {}
+  render(); scrollTo(0, 0);
+}
+function onRemote(kid) {
+  if (!KID || kid.id !== KID.id || saving) return;
+  const remote = merge(kid.state || {}); remote.pin = FAM.pin || null;
+  if (JSON.stringify(remote) === JSON.stringify(synced)) return;
+  if (Object.keys(diffPaths(synced, S)).length) return; // local edits waiting; ours wins this round
+  if (U.view === "play") { remoteQ = remote; return; }
+  S = remote; synced = clone(remote); KID.state = clone(remote); render();
+}
+function applyQueued() { if (remoteQ && U.view !== "play") { S = remoteQ; synced = clone(remoteQ); remoteQ = null; } }
+const avatar = (a, s = 56) => `<span class="ava" style="width:${s}px;height:${s}px">${icon(AVATARS.includes(a) ? a : "owl", Math.round(s * 0.62))}</span>`;
+
+function viewGate() {
+  const shell = (inner, w = 560) => `<div class="card gate" style="max-width:${w}px;margin:20px auto">${inner}</div>`;
+  if (G === "loading") return shell(`<h1>Opening the Academy\u2026</h1><p class="muted">Getting your family's case files.</p>`);
+  if (G === "error") return shell(`<h1>Something went wrong</h1><p>${esc(gateMsg)}</p><div class="actions"><button class="btn" data-act="reload">Try again</button></div>`);
+  if (G === "signin") return shell(`<h1>Welcome to Detective Academy</h1><p>A grown-up signs in once on this device. After that, kids just tap their picture to start.</p>
+    <div class="actions"><button class="btn" data-act="signin">Sign in with Google</button></div><p class="small muted">Detective Academy is invite-only for now.</p>`);
+  if (G === "invite") return shell(`<h1>You're not on the invite list yet</h1><p>You're signed in as <b>${esc(AUTHU && AUTHU.email)}</b>, but this address hasn't been invited. Ask the person who shared Detective Academy with you to add it, then try again.</p>
+    <div class="actions"><button class="btn" data-act="reload">Try again</button><button class="btn2" data-act="signout">Use a different account</button></div>`);
+  if (G === "consent") return shell(`<h1>Set up your family</h1>
+    <p>Before you add your children, here is exactly what Detective Academy keeps:</p>
+    <ul class="notice">
+      <li><b>Your Google email address</b>, to sign you in.</li>
+      <li><b>For each child:</b> a first name or nickname, a picture from our set, a grade, and their progress: answers, scores, stars, rewards, and what they type in the notebook.</li>
+      <li><b>Nothing else.</b> No child email, no photos, no location, no ads, and no tracking tools.</li>
+      <li><b>Who can see it:</b> only grown-ups signed in to your family. It is stored with Google Firebase and is never sold or shared.</li>
+      <li><b>You stay in control:</b> download everything or delete a child or your whole family at any time under Grown-ups \u2192 Family.</li>
+    </ul>
+    <p class="small muted">Tip: notebook writing is free text. Remind your kids not to type their full name, school or address.</p>
+    <form data-form="consent">
+      <label class="chk"><input type="checkbox" id="c1" required> I am 18 or older and the parent or legal guardian of the children I add.</label>
+      <label class="chk"><input type="checkbox" id="c2" required> I have read what Detective Academy keeps, and I agree.</label>
+      <div class="actions"><button class="btn">Create my family</button><button type="button" class="btn2" data-act="signout">Cancel and sign out</button></div>
+    </form>`, 640);
+  if (G === "pick") return `<div class="picker"><h1>Who's solving cases today?</h1><div class="kids">${KIDS.map((k) => `<button class="kid" data-act="pickkid" data-id="${esc(k.id)}">${avatar(k.avatar, 96)}<b>${esc(k.name)}</b><span class="small muted">Grade ${esc(k.grade)}</span></button>`).join("")}
+    <button class="kid add" data-act="gate" data-v="addkid"><span class="ava" style="width:96px;height:96px;font-size:44px">+</span><b>Add a child</b><span class="small muted">Grown-ups</span></button></div></div>`;
+  if (G === "addkid") return shell(addKidForm(true), 620);
+  return "";
+}
+function addKidForm(gated) {
+  const old = local(true), first = !KIDS.length;
+  return `<h1>${first ? "Add your first detective" : "Add a child"}</h1>
+    <form data-form="addkid">
+      ${FAM && FAM.pin ? `<label for="kpin">Grown-up PIN</label><br><input id="kpin" inputmode="numeric" maxlength="4" type="password" required style="width:160px"><br><br>` : ""}
+      <label for="kname">First name or nickname</label><br><input id="kname" maxlength="20" required autocomplete="off" style="width:100%"><br><br>
+      <label for="kgrade">Grade</label><br><select id="kgrade">${GRADES.map((g) => `<option ${g === "4" ? "selected" : ""}>${g}</option>`).join("")}</select>
+      <p class="small muted">Right now every child starts on the Grade 4 reading track (Milestone 1). More grade levels are coming.</p>
+      <fieldset class="avapick"><legend>Pick a picture</legend>${AVATARS.map((a, i) => `<label><input type="radio" name="kava" value="${a}" ${i === 0 ? "checked" : ""}>${avatar(a, 52)}</label>`).join("")}</fieldset>
+      ${old && old.ch && Object.keys(old.ch).length ? `<label class="chk"><input type="checkbox" id="kimport" ${first ? "checked" : ""}> Bring over the progress saved in this browser (${Object.values(old.ch).filter((r) => r && r.done).length} days done). Only tick this for the child who used it.</label>` : ""}
+      <div class="actions"><button class="btn">Add child</button>${gated && KIDS.length ? `<button type="button" class="btn2" data-act="gate" data-v="pick">Back</button>` : ""}${!gated ? `` : ""}</div>
+    </form>`;
+}
+function familyTab() {
+  const old = local(true);
+  return `<h3>Signed in</h3><p>${esc(AUTHU && AUTHU.email)} <button class="btn2" data-act="signout" style="margin-left:8px">Sign out on this device</button></p>
+    <h3 class="sec">Children</h3>
+    ${KIDS.map((k) => `<div class="item kidrow">${avatar(k.avatar, 44)}<div style="flex:1"><b>${esc(k.name)}</b> <span class="small muted">Grade ${esc(k.grade)}${k.id === KID.id ? " \u00b7 open now" : ""}</span></div>
+      ${k.id !== KID.id ? `<button class="btn2" data-act="pickkid" data-id="${esc(k.id)}">Open</button>` : ""}
+      <button class="btn2" data-act="askdelkid" data-id="${esc(k.id)}">Delete\u2026</button></div>
+      ${U.delKid === k.id ? `<form data-form="delkid" data-id="${esc(k.id)}" class="rule"><p>This erases ${esc(k.name)}'s progress, writing and rewards for good. Type <b>${esc(k.name)}</b> to confirm.</p><input id="dk" autocomplete="off" style="width:220px"> <button class="btn">Delete ${esc(k.name)}</button></form>` : ""}`).join("")}
+    <div class="actions"><button class="btn2" data-act="gate" data-v="addkid">Add a child</button></div>
+    ${old && old.ch && Object.keys(old.ch).length ? `<h3 class="sec">Progress saved in this browser</h3><p class="small muted">This browser still has progress from before family accounts (${Object.values(old.ch).filter((r) => r && r.done).length} days done). You can copy it into <b>${esc(KID.name)}</b>'s profile. It replaces what's there now.</p><button class="btn2" data-act="importlocal">Copy into ${esc(KID.name)}</button>` : ""}
+    <h3 class="sec">Your data</h3><p class="small muted">Download everything Detective Academy keeps about your family as a file.</p><button class="btn2" data-act="export">Download my family's data</button>
+    <h3 class="sec">Delete my family</h3><p class="small muted">Erases every child, all progress and writing, your PIN and your sign-in. This can't be undone. Type DELETE to confirm.</p>
+    <form data-form="delfam"><input id="df" autocomplete="off" style="width:160px" aria-label="Type DELETE"> <button class="btn2">Delete everything</button></form>
+    <p class="small muted" style="margin-top:18px">Privacy notice version ${NOTICE_VERSION}. You agreed on ${esc(FAM && FAM.consent ? FAM.consent.date : "")}.</p>`;
+}
+async function cloudAction(a, d) {
+  if (a === "signin") { try { await B.signIn(); } catch (e) { toast("Sign-in didn't finish. Try again."); } }
+  else if (a === "signout") { try { await cloudFlush(); } catch (e) {} ls(KIDKEY, ""); await B.signOut(); }
+  else if (a === "reload") { location.reload(); }
+  else if (a === "gate") { if (KID) await cloudFlush(); gate(d.v); }
+  else if (a === "pickkid") { if (KID) await cloudFlush(); const k = KIDS.find((x) => x.id === d.id); if (k) { const fresh = await B.getKid(k.id).catch(() => null); openKid(fresh || k); } }
+  else if (a === "switchkid") { await cloudFlush(); if (KIDS.length > 1) gate("pick"); else { U.view = "parent"; U.ptab = "family"; render(); } }
+  else if (a === "askdelkid") { U.delKid = d.id; render(); }
+  else if (a === "export") {
+    await cloudFlush();
+    const data = await B.exportAll();
+    const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), ...data }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), el = document.createElement("a");
+    el.href = url; el.download = "detective-academy-family-data.json"; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  else if (a === "importlocal") { const old = local(true); if (old) { const pin = S.pin; S = merge(old); S.pin = pin; await cloudFlush(); toast("Progress copied into " + KID.name + "."); render(); } }
+}
+async function cloudSubmit(f, el) {
+  if (f === "consent") {
+    if (!$("#c1").checked || !$("#c2").checked) return toast("Please tick both boxes.");
+    gate("loading");
+    try { await B.createFamily({ date: today(), version: NOTICE_VERSION, at: new Date().toISOString() }); await afterSignIn(); }
+    catch (e) { gate("error", "Couldn't create your family: " + (e.message || e)); }
+  } else if (f === "addkid") {
+    if (FAM.pin && $("#kpin") && $("#kpin").value !== FAM.pin) return toast("That PIN didn't match.");
+    const name = $("#kname").value.trim().slice(0, 20); if (!name) return toast("Add a name.");
+    const ava = (document.querySelector('input[name="kava"]:checked') || {}).value || "owl";
+    let state = fresh(); delete state.pin;
+    if ($("#kimport") && $("#kimport").checked) { const old = local(true); if (old) { state = merge(old); if (!FAM.pin && old.pin) await B.setPin(old.pin).then(() => (FAM.pin = old.pin)); delete state.pin; } }
+    try {
+      if (KID) await cloudFlush();
+      const k = await B.addKid({ name, grade: $("#kgrade").value, avatar: ava, track: "g4-m1", state: clone(state) });
+      KIDS.push(k); openKid(k); toast("Welcome, Detective " + name + "!");
+    } catch (e) { toast("Couldn't add: " + (e.message || e)); }
+  } else if (f === "delkid") {
+    const k = KIDS.find((x) => x.id === el.dataset.id);
+    if (!k || $("#dk").value.trim() !== k.name) return toast("Type the name exactly to confirm.");
+    await B.deleteKid(k.id); KIDS = KIDS.filter((x) => x.id !== k.id); U.delKid = null; toast(k.name + " was deleted.");
+    if (KID && KID.id === k.id) { KID = null; return afterSignIn(); }
+    render();
+  } else if (f === "delfam") {
+    if ($("#df").value.trim() !== "DELETE") return toast("Type DELETE to confirm.");
+    gate("loading");
+    try { await B.deleteFamily(); ls(KIDKEY, ""); toast("Your family's data was deleted."); } catch (e) { gate("error", "Delete didn't finish: " + (e.message || e) + " Sign in again and retry."); }
+  }
+}
+
 // ---------- popup + toast ----------
 function hidePop() { const p = $("#pop"); if (p) p.style.display = "none"; }
 function showPop(el) {
@@ -1360,6 +1566,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (!b) { if (!e.target.closest("#pop")) hidePop(); return; }
   const a = b.dataset.act, d = b.dataset;
+  if (CLOUD && ["signin", "signout", "reload", "gate", "pickkid", "switchkid", "askdelkid", "export", "importlocal"].includes(a)) { cloudAction(a, d); return; }
   if (a === "go") { U.view = d.v; render(); scrollTo(0, 0); }
   else if (a === "open") openChapter(+d.i);
   else if (a === "next") next();
@@ -1380,7 +1587,7 @@ document.addEventListener("click", (e) => {
   else if (a === "claim") { const r = S.rewards.find((x) => x.id === d.id); if (r && avail() >= r.cost) { S.claims.push({ id: "c" + Date.now(), rid: r.id, date: today(), status: "pending" }); save(); toast("Asked! A grown-up will say yes in the Grown-ups area."); render(); } }
   else if (a === "ptab") { U.ptab = d.v; render(); }
   else if (a === "plock") { U.parentOk = false; render(); }
-  else if (a === "approve") { const r = rec(d.id); r.writing.status = "approved"; addXP(20); checkBadges(); save(); toast("Approved. She earned a star!"); render(); }
+  else if (a === "approve") { const r = rec(d.id); r.writing.status = "approved"; addXP(20); checkBadges(); save(); toast("Approved. " + (CLOUD ? who() : "She") + " earned a star!"); render(); }
   else if (a === "return") { const r = rec(d.id), n = ($("#note-" + d.id) || {}).value || ""; r.writing.status = "returned"; r.writing.note = n; save(); toast("Sent back with your note."); render(); }
   else if (a === "okclaim" || a === "noclaim") { const cl = S.claims.find((x) => x.id === d.id); const r = S.rewards.find((x) => x.id === cl.rid); if (a === "okclaim") { if (avail() < (r ? r.cost : 0)) { toast("Not enough stars right now."); return; } S.spent += r ? r.cost : 0; cl.status = "approved"; } else cl.status = "declined"; save(); render(); }
   else if (a === "delrw") { if (S.rewards.length > 1) { S.rewards = S.rewards.filter((r) => r.id !== d.id); if (S.goal === d.id) S.goal = S.rewards[0].id; save(); render(); } }
@@ -1407,6 +1614,7 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("submit", (e) => {
   const f = e.target.dataset.form; if (!f) return; e.preventDefault();
+  if (CLOUD && ["consent", "addkid", "delkid", "delfam"].includes(f)) { cloudSubmit(f, e.target); return; }
   if (f === "setpin") { const v = $("#pin1").value; if (/^\d{4}$/.test(v)) { S.pin = v; U.parentOk = true; save(); render(); } else toast("Use 4 digits."); }
   else if (f === "pin") { if ($("#pin2").value === S.pin) { U.parentOk = true; render(); } else toast("That PIN didn't match."); }
   else if (f === "newpin") { const v = $("#pin3").value; if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast("PIN changed."); } }
@@ -1423,5 +1631,6 @@ try {
 }
 
 </script>
+<script type="module" src="cloud.js"></script>
 </body>
 </html>

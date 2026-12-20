@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function invited() {
+      return signedIn() && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowlist/$(myEmail()));
+    }
+    function isMember(fid) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/families/$(fid)).data.members;
+    }
+
+    // Invite list: you add documents here by hand in the Firebase console (document ID = email, lowercase).
+    match /allowlist/{email} {
+      allow get: if signedIn() && myEmail() == email;
+      allow list, write: if false;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if invited() && request.auth.uid == uid
+        && request.resource.data.familyId == uid;
+    }
+
+    match /families/{fid} {
+      allow create: if invited() && fid == request.auth.uid
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && request.resource.data.members[request.auth.uid] == 'owner';
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow update: if signedIn() && request.auth.uid in resource.data.members
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.owner == resource.data.owner;
+      allow delete: if signedIn() && resource.data.members[request.auth.uid] == 'owner';
+
+      match /kids/{kid} {
+        allow read, delete: if isMember(fid);
+        allow create, update: if isMember(fid)
+          && request.resource.data.name is string && request.resource.data.name.size() <= 20;
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
