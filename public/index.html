@@ -161,7 +161,7 @@ window.COURSE = {
   milestone: "Milestone 1",
   chapters: [
   {
-    id: "w1d1", day: 1, weekday: "Monday", title: "Lights in the Fog",
+    id: "w1d1", day: 1, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 1 of 7", weekday: "Monday", title: "Lights in the Fog",
     recap: "Nora is spending a week with Grandpa Leo at Pelican Point, beside an old lighthouse that has been dark for thirty years.",
     words: [
       { w: "shimmer", m: "to shine with a soft light that seems to move", s: "shim|mer" },
@@ -210,7 +210,7 @@ window.COURSE = {
     teaser: "Nora goes looking for answers and finds a note that someone wanted her to find."
   },
   {
-    id: "w1d2", day: 2, weekday: "Tuesday", title: "The Note in the Library Book",
+    id: "w1d2", day: 2, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 2 of 7", weekday: "Tuesday", title: "The Note in the Library Book",
     recap: "Nora saw a light flashing at the top of a lighthouse that has been locked for thirty years.",
     words: [
       { w: "ordinary", m: "plain and normal; nothing special", s: "or|di|nar|y" },
@@ -259,7 +259,7 @@ window.COURSE = {
     teaser: "Grandpa finally tells the truth about Ruth, and the secret code is cracked."
   },
   {
-    id: "w1d3", day: 3, weekday: "Wednesday", title: "Breaking the Code",
+    id: "w1d3", day: 3, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 3 of 7", weekday: "Wednesday", title: "Breaking the Code",
     recap: "At the library Nora found a photo of a girl named Ruth and a card in secret code. Then she learned that Grandpa and Ruth were best friends.",
     words: [
       { w: "communicate", m: "to share information or ideas with someone", s: "com|mu|ni|cate" },
@@ -308,7 +308,7 @@ window.COURSE = {
     teaser: "Nora climbs to the top of the lighthouse to find the owls, and discovers she is not alone."
   },
   {
-    id: "w1d4", day: 4, weekday: "Thursday", title: "The Owls of the Lighthouse",
+    id: "w1d4", day: 4, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 4 of 7", weekday: "Thursday", title: "The Owls of the Lighthouse",
     recap: "Grandpa told the truth about his old best friend Ruth. They cracked the code: THE KEY IS WITH THE OWLS. Then a hidden word appeared: MIDNIGHT.",
     words: [
       { w: "nocturnal", m: "awake and active at night", s: "noc|tur|nal" },
@@ -357,7 +357,7 @@ window.COURSE = {
     teaser: "Who is on the stairs? A chase, a clue, and a midnight message."
   },
   {
-    id: "w1d5", day: 5, weekday: "Friday", title: "Footsteps on the Stairs",
+    id: "w1d5", day: 5, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 5 of 7", weekday: "Friday", title: "Footsteps on the Stairs",
     recap: "At the top of the lighthouse Nora found the barn owls, fresh footprints and a locked tin box. Then the door below slammed, and someone climbed toward them.",
     words: [
       { w: "tremble", m: "to shake a little, from fear, cold or excitement", s: "trem|ble" },
@@ -406,7 +406,7 @@ window.COURSE = {
     teaser: "Noon at the bench. Who is R.A.? And what is the secret word?"
   },
   {
-    id: "w1d6", day: 6, weekday: "Saturday", title: "The Girl in the Photograph",
+    id: "w1d6", day: 6, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 6 of 7", weekday: "Saturday", title: "The Girl in the Photograph",
     recap: "A woman with a silver braid ran from the lighthouse and dropped a sketch signed R.A. At midnight the lighthouse flashed: BENCH. NOON. TOMORROW.",
     words: [
       { w: "familiar", m: "seeming known, like you've seen it before", s: "fa|mil|iar" },
@@ -451,7 +451,7 @@ window.COURSE = {
     teaser: "The final chapter. Can Nora crack the lock?"
   },
   {
-    id: "w1d7", day: 7, weekday: "Sunday", title: "See You Soon",
+    id: "w1d7", day: 7, story: "The Lighthouse Code", label: "The Lighthouse Code, chapter 7 of 7", weekday: "Sunday", title: "See You Soon",
     recap: "Nora met Ruth, Grandpa's best friend from fifty years ago. Ruth's tin box opens with a word from a promise, but Grandpa can't remember it.",
     words: [
       { w: "combination", m: "the secret set of letters or numbers that opens a lock", s: "com|bi|na|tion" },
@@ -500,6 +500,349 @@ window.COURSE = {
   ]
 };
 
+window.COURSE.chapters.push(
+  {
+    id: "w2d1", day: 8, weekday: "Monday", title: "The Empty Case", story: "The Vanishing Trophy", label: "The Vanishing Trophy, chapter 1 of 4",
+    recap: "Nora wrote to her cousin Maya: \"A clue is not the same as proof.\" Now it's Maya's turn. Something is about to vanish from her classroom, Room 12.",
+    words: [
+      { w: "gleaming", m: "shining brightly", s: "gleam|ing" },
+      { w: "frantic", m: "wild and rushed because you are scared or worried", s: "fran|tic" },
+      { w: "observe", m: "to watch carefully (an observer is someone who watches carefully)", s: "ob|serve" },
+      { w: "smudge", m: "a dirty mark or smear", s: "smudge" },
+      { w: "latch", m: "a metal hook or bar that keeps a door or window shut", s: "latch" },
+      { w: "suspect", m: "a person who might have done something wrong", s: "sus|pect" }
+    ],
+    wordPart: "re- means \"again\": retrace (go back over again), recheck (check again), reread (read again). Find all three in today's chapter!",
+    wordFill: [
+      { q: "Dad was ___ when he couldn't find his car keys.", a: "frantic" },
+      { q: "There was a chocolate ___ on my homework.", a: "smudge" },
+      { q: "The new bike was ___ in the sun.", a: "gleaming" },
+      { q: "Lift the ___ to open the gate.", a: "latch" },
+      { q: "Scientists ___ animals to learn how they live.", a: "observe" },
+      { q: "The police talked to every ___.", a: "suspect" }
+    ],
+    grammar: {
+      title: "Subjects and predicates",
+      rule: "Every complete sentence has two parts. The <b>subject</b> tells <b>who or what</b> the sentence is about. The <b>predicate</b> tells <b>what the subject does or is</b>. <i>Ms. Patel</i> | <i>gasped.</i>",
+      items: [
+        { t: "mc", q: "\"Maya walked around the room.\" What is the subject?", o: ["Maya", "walked around the room", "the room"], a: 0 },
+        { t: "mc", q: "\"The trophy was gone.\" What is the predicate?", o: ["The trophy", "was gone", "trophy was"], a: 1 },
+        { t: "mc", q: "\"A cold breeze sneaked in through the window.\" What is the subject?", o: ["A cold breeze", "sneaked in", "the window"], a: 0 },
+        { t: "mc", q: "Which one is a complete sentence?", o: ["The empty glass case.", "Ms. Patel gasped.", "Hiding behind the curtain."], a: 1, hint: "It needs a who or what AND what they did." },
+        { t: "mc", q: "Which predicate best finishes this sentence? \"Lena ___\"", o: ["the blue scarf", "under the desk", "walked through the door"], a: 2 }
+      ]
+    },
+    breaker: {
+      title: "Vowel teams stick together",
+      rule: "Some vowels work as a <b>team</b> and make one sound: <i>ea, ee, ai, ay, oa, oo, ou, ow</i>. <b>Never split a vowel team.</b> <i>gleam / ing, foot / print, hall / way</i>.",
+      words: ["gleam|ing", "sneak|ing", "foot|print", "hall|way", "ex|plain", "re|trac|ing"]
+    },
+    passage: ["The Spelling Bee trophy was the most precious thing in Room 12. It was a gleaming gold cup on a wooden base, and every year the name of the school's best speller was engraved on a small silver plate at the bottom. This year, for the first time ever, the winner was someone from Room 12: a quiet boy named Jordan Lee. Ms. Patel had placed the trophy in the glass case by the window, where the morning sun made it sparkle.", "On Monday morning, Ms. Patel unlocked the classroom door and flipped on the lights. Then she gasped. The glass case by the window was empty. The trophy was gone!", "Within minutes, the hallway outside Room 12 was buzzing. Kids pressed their faces against the doorway, trying to see. Some said a robber had broken in. Others said a ghost had taken it. Ms. Patel looked frantic. She opened every cupboard and checked under every desk, but the trophy was nowhere to be found.", "Only one student stayed calm. Maya Reyes was known as the best observer in the fourth grade. She noticed things other people missed, like a new haircut or a missing button. Maya liked to say that if you observe carefully enough, every room will tell you a story.", "\"Ms. Patel,\" Maya asked, \"may I look around before anyone touches anything?\"", "Ms. Patel took a deep breath and nodded. \"Go ahead, Maya. But be careful.\"", "Maya pulled a small notebook from her backpack. She walked slowly around the room, retracing the path anyone would take from the door to the trophy case. She studied the floor, the walls, and the window. She noticed three things, and she wrote each one in her notebook.", "First, there was a muddy footprint on the floor near the case. The mud had dried into a brown smudge on the clean tiles.", "Second, the window next to the case was open just a crack. A cold breeze was sneaking in.", "Third, a small piece of blue yarn was caught on the window latch, the metal hook that keeps the window shut.", "Maya rechecked each clue twice to make sure she hadn't missed anything. Then she turned to Ms. Patel. \"Who was in the classroom on Friday after school?\" she asked.", "Ms. Patel thought for a moment. \"Let me see. Jordan stayed late to feed Biscuit, our class hamster. Lena came back because she forgot her backpack. And Mr. Brooks, the janitor, cleaned the floors at five o'clock, like he always does.\"", "Maya wrote down all three names. Then she walked to the window and looked outside. The grass was soaked, and puddles covered the playground. It had rained all weekend.", "Then Maya remembered something. Lena always wore a bright blue scarf that her grandmother had knitted for her. She wore it every single day, even when it was warm.", "Maya looked at the blue yarn on the latch. She looked at the muddy footprint. She frowned.", "Just then, Lena herself walked through the door, her blue scarf wrapped around her neck. A few kids in the hallway started whispering and pointing. Lena's cheeks turned pink. \"What's going on?\" she asked. \"Why is everyone staring at me?\"", "Maya didn't answer right away. She reread the notes in her notebook. It would be easy to blame Lena. But Maya knew something important: a clue was not the same as proof. A piece of yarn could come from anywhere. She needed more evidence before she could name a suspect.", "\"Nobody knows anything yet,\" Maya said firmly, loud enough for the whole hallway to hear. \"So nobody should be blaming anybody.\"", "The whispering stopped. Lena gave Maya a small, grateful look.", "Maya closed her notebook and took one more slow look around the quiet classroom. Everything seemed still. Then, from the back of the room, she heard a sound.", "Tap. Tap. Tap.", "It was coming from inside the supply closet."],
+    bold: ["gleaming", "frantic", "observer", "smudge", "latch", "suspect"],
+    quiz: [
+      { t: "mc", q: "Who won the Spelling Bee trophy this year?", o: ["Maya", "Jordan Lee", "Lena", "Ms. Patel"], a: 1 },
+      { t: "mc", q: "Which one was NOT one of Maya's three clues?", o: ["A muddy footprint", "A window open a crack", "Blue yarn on the latch", "A broken lock on the door"], a: 3 },
+      { t: "mc", q: "Who was in the classroom on Friday after school?", o: ["Maya and Ms. Patel", "Jordan, Lena and Mr. Brooks", "Only Mr. Brooks", "Nobody"], a: 1 },
+      { t: "mc", q: "It rained all weekend. Why does that make the muddy footprint important?", o: ["The floor is always muddy", "It proves Lena did it", "Someone came in from outside after the rain started", "Maya likes mud"], a: 2 },
+      { t: "prove", q: "Which sentence explains why the kids started to suspect Lena?", o: ["Maya wrote down all three names.", "Lena always wore a bright blue scarf that her grandmother had knitted for her.", "The grass was soaked, and puddles covered the playground.", "It was coming from inside the supply closet."], a: 1 },
+      { t: "mc", q: "Maya thinks, \"A clue was not the same as proof.\" What does she mean?", o: ["Clues are always wrong", "A clue only hints. You need more evidence to be sure", "Only teachers can find proof", "Proof is easy to find"], a: 1 }
+    ],
+    notebook: { prompt: "Which clue do you think matters most? Why?", starter: "The clue I think is most important is ___ because ___. It might point to ___. But I still need to find out ___.", target: 30 },
+    clue: { icon: "box", title: "The Empty Case", text: "A muddy footprint, a window open a crack, and blue yarn on the latch. Jordan, Lena and Mr. Brooks were all here on Friday." },
+    teaser: "What is tapping inside the closet? And whose giant footprint is on the floor?"
+  },
+  {
+    id: "w2d2", day: 9, weekday: "Tuesday", title: "The Tapping", story: "The Vanishing Trophy", label: "The Vanishing Trophy, chapter 2 of 4",
+    recap: "The Spelling Bee trophy vanished from Room 12. Maya found a muddy footprint, a window open a crack, and blue yarn. Then something started tapping inside the supply closet.",
+    words: [
+      { w: "scurry", m: "to run with quick, short steps", s: "scur|ry" },
+      { w: "sheepish", m: "a little embarrassed because you made a mistake", s: "sheep|ish" },
+      { w: "relieved", m: "happy because a worry is gone", s: "re|lieved" },
+      { w: "innocent", m: "not guilty; did not do the wrong thing", s: "in|no|cent" },
+      { w: "timeline", m: "a line that shows events in the order they happened", s: "time|line" },
+      { w: "glimpse", m: "a quick look at something", s: "glimpse" }
+    ],
+    wordPart: "un- means \"not\": unlocked, unusual, unseen, unknown. Find all four in today's chapter!",
+    wordFill: [
+      { q: "I was ___ when I found my lost homework.", a: "relieved" },
+      { q: "The squirrel began to ___ up the tree.", a: "scurry" },
+      { q: "I caught a ___ of a deer before it ran away.", a: "glimpse" },
+      { q: "Leo gave a ___ grin when he spilled the juice.", a: "sheepish" },
+      { q: "The judge decided the man was ___.", a: "innocent" },
+      { q: "We made a ___ of our trip, from Monday to Friday.", a: "timeline" }
+    ],
+    grammar: {
+      title: "Sentence fragments",
+      rule: "A <b>fragment</b> is a piece of a sentence. It is missing the subject, the predicate, or a complete thought. <i>Ran to the closet.</i> (Who ran?) <i>Because Jordan forgot.</i> (What happened?) Fix it by adding the missing part: <i>Maya ran to the closet.</i>",
+      items: [
+        { t: "mc", q: "\"Biscuit tapped on the box.\"", o: ["Sentence", "Fragment"], a: 0 },
+        { t: "mc", q: "\"Standing on a box of crayons.\"", o: ["Sentence", "Fragment"], a: 1 },
+        { t: "mc", q: "\"After school on Friday.\"", o: ["Sentence", "Fragment"], a: 1 },
+        { t: "mc", q: "\"Because the floor was clean.\"", o: ["Sentence", "Fragment"], a: 1, hint: "Because... what? The thought isn't finished." },
+        { t: "mc", q: "Which one fixes the fragment \"Ran into the room.\"?", o: ["Ran into the room quickly.", "Jordan ran into the room.", "Into the room."], a: 1 }
+      ]
+    },
+    breaker: {
+      title: "Bossy R",
+      rule: "When <b>r</b> comes after a vowel, it changes the sound: <i>ar</i> (car), <i>or</i> (corn), <i>er, ir, ur</i> (all say \"er\"). The vowel and the r stay together: <i>whis / kers, card / board</i>.",
+      words: ["whis|kers", "card|board", "ham|ster", "morn|ing", "per|fect", "un|u|su|al"]
+    },
+    passage: ["Maya tiptoed toward the supply closet. Tap. Tap. Tap. The sound stopped, then started again. A few kids crowded behind her, but nobody wanted to be the one to open the door.", "\"Maybe it's the thief,\" someone whispered.", "\"Thieves don't tap,\" Maya said. Still, her heart was beating fast. The closet door was unlocked, so she took a deep breath, grabbed the handle, and pulled it open.", "A tiny brown face blinked up at her.", "It was Biscuit, the class hamster! He was standing on top of a box of crayons, tapping his little paws against the cardboard as if he were knocking on a door. When the light hit him, he froze, then tried to scurry behind a stack of paper towels.", "\"Biscuit!\" Maya laughed. She reached in and scooped him up gently in both hands. He was warm and wiggly, and his whiskers twitched. \"How did you get in here?\"", "Ms. Patel hurried over. \"Oh, thank goodness,\" she said. \"I didn't even notice his cage was empty. What an unusual place to find a hamster.\"", "Just then, Jordan rushed into the room, his backpack bouncing on his shoulders. When he saw Biscuit in Maya's hands, his face turned bright red. He looked sheepish, like someone who had just been caught making a silly mistake.", "\"Oh no,\" Jordan groaned. \"I think I forgot to close his cage on Friday. I was in a hurry because my mom was waiting outside. I've been worried about him all weekend. I couldn't even sleep.\"", "He looked so relieved to see Biscuit safe that Maya couldn't help smiling. She handed the hamster to him, and Jordan carried him carefully back to his cage. This time, he checked the latch on the cage door three times.", "A few kids in the hallway began to whisper again. \"Maybe Jordan took the trophy,\" one said. \"He was here on Friday. And it has his name on it.\"", "Maya didn't think that made sense. Why would someone steal a trophy that already had his own name on it? Still, a good detective does not decide who is innocent just because they seem nice. Maya studied Jordan carefully. She noticed his shoes. They were small white sneakers, clean and bright, with flat rubber bottoms.", "Then she knelt beside the muddy footprint again. Now that she looked closely, she could see that it was much bigger than Jordan's shoe. And the bottom of the print had a zigzag pattern, like the teeth of a saw.", "\"Ms. Patel,\" Maya asked, \"do you know exactly when everyone left on Friday?\"", "Ms. Patel nodded. \"Jordan left at three thirty. Lena came back for her backpack and left at four. And Mr. Brooks mopped every inch of this floor at five o'clock. He's very proud of how clean he keeps it.\"", "Maya opened her notebook and drew a timeline, a line that shows events in the order they happened.", "3:30 Jordan leaves. 4:00 Lena leaves. 5:00 Mr. Brooks mops the floor. Friday night to Sunday: Rain. Monday: The trophy is gone. A muddy footprint is on the floor.", "She tapped her pencil on the page. \"If Mr. Brooks mopped the floor at five o'clock,\" she said slowly, \"then this footprint was made after five o'clock. Otherwise, it would have been mopped away.\"", "\"And Jordan and Lena had already left by then,\" Ms. Patel said.", "\"Exactly,\" said Maya. \"Unless one of them came back, they couldn't have made this print.\"", "Jordan looked up from Biscuit's cage. \"I didn't come back,\" he said. \"I promise. Ask my mom.\"", "Maya believed him, but she wrote it down anyway. Who could have come in after five o'clock, unseen by anyone? The answer was still unknown.", "She walked back to the window and pressed her face close to the glass. Outside, in the soft mud below the window, she caught a glimpse of something. It was a line of large footprints, and every one of them had the same zigzag pattern.", "The footprints led across the wet grass, all the way to the school's back door."],
+    bold: ["scurry", "sheepish", "relieved", "innocent", "timeline", "glimpse"],
+    quiz: [
+      { t: "mc", q: "What was making the tapping sound?", o: ["A thief", "Biscuit the hamster", "The wind", "Mr. Brooks"], a: 1 },
+      { t: "mc", q: "Why did Jordan look sheepish?", o: ["He took the trophy", "He forgot to close Biscuit's cage", "He lost his backpack", "He was late for school"], a: 1 },
+      { t: "mc", q: "Which clue shows the footprint is NOT Jordan's?", o: ["It was much bigger than his shoe and had a zigzag pattern", "It was blue", "It was inside the closet", "It was still wet"], a: 0 },
+      { t: "prove", q: "Which sentence explains why five o'clock matters so much?", o: ["\"He's very proud of how clean he keeps it.\"", "\"Otherwise, it would have been mopped away.\"", "\"I didn't come back,\" he said. \"I promise.\"", "The footprints led across the wet grass."], a: 1 },
+      { t: "mc", q: "Why doesn't Maya think Jordan would steal the trophy?", o: ["He was at home all weekend", "The trophy already has his name on it", "He doesn't like trophies", "Ms. Patel said so"], a: 1 },
+      { t: "order", q: "Put Maya's timeline in order.", o: ["Jordan leaves at 3:30", "Lena leaves at 4:00", "Mr. Brooks mops the floor at 5:00", "On Monday the trophy is gone"] }
+    ],
+    notebook: { prompt: "Who do you suspect right now? Why? Make sure every sentence is complete, not a fragment.", starter: "Right now I suspect ___ because ___. One clue is ___. I do not suspect ___ because ___.", target: 35 },
+    clue: { icon: "card", title: "The Timeline", text: "3:30 Jordan leaves. 4:00 Lena leaves. 5:00 the floor is mopped. Big zigzag footprints lead to the back door." },
+    teaser: "Learn how real detectives read footprints and fingerprints. Try it on your own fingers!"
+  },
+  {
+    id: "w2d3", day: 10, weekday: "Wednesday", title: "Case File: Footprints and Fingerprints", story: "The Vanishing Trophy", label: "Real detective science (Case File)",
+    recap: "Biscuit the hamster made the tapping. The muddy footprint is big, with a zigzag pattern, and it was made after five o'clock. Today, learn how real detectives use clues like this.",
+    words: [
+      { w: "evidence", m: "facts or objects that help prove what happened", s: "ev|i|dence" },
+      { w: "investigator", m: "a person whose job is to find out the truth", s: "in|ves|ti|ga|tor" },
+      { w: "tread", m: "the bottom of a shoe, with its bumps and grooves", s: "tread" },
+      { w: "pattern", m: "a design or shape that repeats", s: "pat|tern" },
+      { w: "unique", m: "one of a kind; not like any other", s: "u|nique" },
+      { w: "identical", m: "exactly the same", s: "i|den|ti|cal" }
+    ],
+    wordFill: [
+      { q: "My sneakers have a zigzag ___ on the bottom.", a: "pattern" },
+      { q: "The muddy footprint is a piece of ___.", a: "evidence" },
+      { q: "The twins wore ___ shirts. You couldn't tell them apart.", a: "identical" },
+      { q: "The ___ looked closely at every clue.", a: "investigator" },
+      { q: "The ___ on old boots wears down over time.", a: "tread" },
+      { q: "Every snowflake is ___.", a: "unique" }
+    ],
+    grammar: {
+      title: "Run-ons and compound sentences",
+      rule: "A <b>run-on</b> is two sentences smashed together. Fix it with a period, or with a comma and a joining word (<b>and, but, so, or</b>) to make a <b>compound sentence</b>. <i>It rained all night, so the ground was wet.</i> <b>and</b> adds more, <b>but</b> shows a difference, <b>so</b> shows a result.",
+      items: [
+        { t: "mc", q: "Which one is a run-on?", o: ["Maya looked at the floor she saw a footprint.", "Maya looked at the floor.", "Maya looked at the floor, and she saw a footprint."], a: 0 },
+        { t: "mc", q: "Best fix for \"It rained all weekend the ground was muddy.\"", o: ["It rained all weekend the ground, was muddy.", "It rained all weekend, so the ground was muddy.", "It rained, all weekend the ground was muddy."], a: 1 },
+        { t: "mc", q: "\"Fingerprints are useful, ___ they can be hard to see.\"", o: ["and", "but", "so"], a: 1, hint: "The second part shows a difference." },
+        { t: "mc", q: "\"The print was in mud, ___ the investigator made a cast.\"", o: ["and", "but", "so"], a: 2, hint: "The second part is a result." },
+        { t: "mc", q: "\"Owls have sharp ears, ___ they have silent wings.\"", o: ["and", "but", "so"], a: 0 }
+      ]
+    },
+    breaker: {
+      title: "Really long words",
+      rule: "Today's Case File has some of the longest words yet. Don't panic: <b>spot</b> the vowels, <b>peel</b> the parts, <b>split</b>, <b>read</b>, <b>blend</b>, <b>check</b>. <i>in / ves / ti / ga / tor</i> is just 5 easy chunks!",
+      words: ["in|ves|ti|ga|tor", "i|den|ti|cal", "pho|to|graph", "fin|ger|print", "mis|lead|ing", "whirl|pool"]
+    },
+    passage: ["In stories, detectives often solve a mystery with one brilliant idea. Real detectives, who are often called investigators, work differently. They solve cases by collecting evidence, one careful piece at a time. Evidence is any fact or object that helps prove what happened. Two of the most useful kinds of evidence are footprints and fingerprints.", "Reading a Footprint", "Every time you walk across soft ground, you leave behind a record of your shoe. A footprint can tell an investigator many things. First, it shows the size of the shoe, which gives a clue about how big the person might be. Second, the distance between footprints can show whether the person was walking or running. Long spaces between steps usually mean someone was in a hurry.", "Most importantly, a footprint shows the tread. The tread is the bottom of a shoe, with its bumps, lines, and grooves. Different shoes have different tread patterns. A pattern is a design that repeats, such as zigzags, circles, wavy lines, or tiny squares. Sneakers, boots, and sandals all leave very different marks. Investigators compare the pattern in a print to the pattern on a suspect's shoes to see if they match.", "Shoes also change as people wear them. A person might wear down the heel on one side, or a sharp rock might leave a small cut in the rubber. Over time, these marks make each shoe unique, which means one of a kind. Two brand-new shoes of the same type might leave identical prints, but two old shoes almost never do. That is why an old, worn shoe can be easier to match than a new one.", "Saving a Footprint", "Footprints don't last forever. Rain can wash them away, and people can walk over them. So investigators work quickly. They take photographs of each print with a ruler placed beside it. The ruler shows exactly how big the print is. If a print is pressed into mud, sand, or snow, investigators may pour a special mixture into it. The mixture hardens into a cast, which is a solid copy of the footprint that can be taken back to the lab.", "Reading a Fingerprint", "Look closely at the tip of your finger. You will see tiny curved lines in your skin. These lines are called ridges. They help you grip things, like a pencil or a slippery glass. When you touch something, your skin leaves behind a little bit of oil and sweat in the shape of those ridges. This mark is a fingerprint.", "Fingerprints come in three main patterns. A loop curves around and comes back out the same side, like a hook. A whorl circles around and around like a tiny whirlpool. An arch rises in the middle like a little hill. Loops are the most common pattern.", "What makes fingerprints so useful is that every person's prints are different. No two people have ever been found with identical fingerprints, not even identical twins who look exactly alike. Your fingerprints also stay the same your whole life. The ones you have now are the same ones you will have when you are a grandparent!", "To find fingerprints, investigators brush a fine powder onto surfaces like doorknobs, windows, and glasses. The powder sticks to the oils in the print and makes it easy to see. Then they lift the print with special tape and save it. Today, computers can compare a fingerprint to millions of others in just a few minutes.", "One Clue Is Not Enough", "Even the best evidence can be misleading. Two people might own the same kind of boots. Someone might leave a fingerprint on a window days before a crime happened, just by opening it. That is why good investigators never rely on a single clue. They gather many pieces of evidence and check that they all point to the same answer. When the footprints, the fingerprints, the timeline, and the other clues all agree, an investigator can be confident about what really happened."],
+    bold: ["investigators", "evidence", "tread", "pattern", "unique", "identical"],
+    quiz: [
+      { t: "mc", q: "What is evidence?", o: ["A kind of shoe", "Facts or objects that help prove what happened", "A detective's notebook", "A fingerprint powder"], a: 1 },
+      { t: "mc", q: "Which thing can a footprint tell an investigator?", o: ["The person's name", "Whether the person was walking or running", "The person's favorite color", "The person's exact age"], a: 1 },
+      { t: "mc", q: "Why can an old shoe be easier to match than a new one?", o: ["Old shoes are bigger", "Wear marks and cuts make each old shoe unique", "Old shoes are always muddy", "New shoes leave no prints"], a: 1 },
+      { t: "mc", q: "What are the three fingerprint patterns?", o: ["Circles, squares and lines", "Loops, whorls and arches", "Dots, dashes and stars", "Waves, zigzags and spots"], a: 1 },
+      { t: "prove", q: "Which sentence explains why investigators never rely on just one clue?", o: ["Footprints don't last forever.", "Even the best evidence can be misleading.", "Loops are the most common pattern.", "The ruler shows exactly how big the print is."], a: 1 },
+      { t: "mc", q: "How could Maya use what she learned about tread?", o: ["Compare the zigzag print to each suspect's shoes", "Take everyone's fingerprints", "Measure the window", "Ask Biscuit"], a: 0 }
+    ],
+    notebook: { prompt: "Explain how detectives use footprints. Write 4 sentences, and use at least one compound sentence with and, but or so.", starter: "Detectives use footprints to ___. First, they ___. They also ___, so ___.", target: 40 },
+    fun: "Fingerprint Lab: rub a pencil on paper until you have a dark spot, press your fingertip on it, then press clear tape on your finger and stick it on paper. Is your print a loop, a whorl or an arch?",
+    clue: { icon: "key", title: "Detective Science", text: "Shoe size and tread pattern can match a footprint to a shoe. But one clue alone is never enough." },
+    teaser: "Everyone blames Lena, but Maya spots a blue that doesn't match. Then someone walks past wearing zigzag boots..."
+  },
+  {
+    id: "w2d4", day: 11, weekday: "Thursday", title: "The Wrong Blue", story: "The Vanishing Trophy", label: "The Vanishing Trophy, chapter 3 of 4",
+    recap: "The footprint was made after five o'clock by someone with big zigzag shoes. Jordan and Lena had already left. So who came back?",
+    words: [
+      { w: "rumor", m: "a story people pass around that may not be true", s: "ru|mor" },
+      { w: "fiber", m: "a thin thread, like the ones that make up yarn or cloth", s: "fi|ber" },
+      { w: "alibi", m: "proof that you were somewhere else when something happened", s: "al|i|bi" },
+      { w: "insist", m: "to say something firmly and not back down", s: "in|sist" },
+      { w: "accuse", m: "to say someone did something wrong", s: "ac|cuse" },
+      { w: "coincidence", m: "when two things happen together by chance", s: "co|in|ci|dence" }
+    ],
+    wordPart: "dis- means \"not\" or \"the opposite of\": disappear, dishonest, disagree. Find all three in today's chapter (one is disagreed)!",
+    wordFill: [
+      { q: "It was a ___ that my friend and I wore the same shirt.", a: "coincidence" },
+      { q: "Don't ___ your brother unless you know he did it.", a: "accuse" },
+      { q: "Sam's ___ was that he was at soccer practice all afternoon.", a: "alibi" },
+      { q: "Dad likes to ___ that we wear helmets when we ride bikes.", a: "insist" },
+      { q: "A ___ spread that school was closing early, but it wasn't true.", a: "rumor" },
+      { q: "The cat's claw pulled a ___ out of the sweater.", a: "fiber" }
+    ],
+    grammar: {
+      title: "Quotation marks",
+      rule: "<b>Quotation marks</b> go around the exact words a person says: <i>\"They don't match,\" Maya said.</i> The comma, period or question mark goes <b>inside</b> the closing quotation mark.",
+      items: [
+        { t: "mc", q: "Which one is written correctly?", o: ["\"The footprint is too big,\" Maya said.", "\"The footprint is too big\", Maya said.", "The footprint is too big, \"Maya said.\""], a: 0 },
+        { t: "mc", q: "\"Lena whispered, Thank you.\" Which words need quotation marks?", o: ["Lena whispered", "Thank you", "whispered Thank"], a: 1 },
+        { t: "mc", q: "Which one is written correctly?", o: ["\"Where were you on Friday\"? asked Maya.", "\"Where were you on Friday?\" asked Maya.", "Where were you on Friday? \"asked Maya.\""], a: 1, hint: "The question mark belongs to the spoken words, so it goes inside." },
+        { t: "mc", q: "Which one is written correctly?", o: ["Mr. Brooks said, \"Of course, Detective.\"", "Mr. Brooks said \"Of course, Detective\".", "\"Mr. Brooks said, Of course, Detective.\""], a: 0 }
+      ]
+    },
+    breaker: {
+      title: "Tricky endings",
+      rule: "Some endings don't sound the way they look. Learn them as one chunk: <b>-ous</b> says \"us\" (<i>ob / vi / ous</i>), <b>-ence</b> says \"ens\" (<i>ev / i / dence</i>), and <b>-y</b> at the end usually says \"ee\".",
+      words: ["ob|vi|ous", "ev|i|dence", "co|in|ci|dence", "dis|hon|est", "caf|e|te|ri|a", "prop|er|ly"]
+    },
+    passage: ["The next morning, the trophy was still missing, and the rumors were growing. How could a trophy simply disappear? By lunchtime, half the fourth grade was sure Lena had taken it. \"The yarn on the window is blue,\" they said. \"Lena's scarf is blue. It's obvious.\"", "Lena marched up to Maya's desk before class. Her eyes were red, as if she had been crying. \"People are saying I took the trophy,\" she said. Her voice shook. \"Just because of my scarf. It's not fair. I would never do something so dishonest.\"", "\"I know,\" Maya said gently. \"And I don't think you did. But I need to prove it.\"", "Maya pulled out a small envelope with the word EVIDENCE written on the front. Inside was the piece of yarn from the window latch. She held it up next to Lena's scarf.", "Lena's scarf was bright sky blue and fluffy, like a summer cloud. Its fibers, the tiny threads that make up yarn, were thin and soft. The yarn from the latch looked completely different. It was dark navy blue, thick, and scratchy, with tiny bits of gray mixed in.", "\"They don't match,\" Maya said. \"Not even close. This yarn came from something else.\"", "Lena let out a long breath. \"So you believe me?\"", "\"The evidence believes you,\" Maya said with a grin. \"Besides, you have an alibi. Ms. Patel saw you leave at four o'clock, and the footprint was made after five.\"", "A few kids nearby disagreed. \"Maybe she came back,\" one boy insisted. \"Maybe she sneaked in over the weekend.\"", "Maya shook her head. \"You can't accuse someone without proof,\" she said. \"That's not how detectives work. Besides, the footprint is much too big to be Lena's.\"", "At lunch, while everyone else was in the cafeteria, Maya went back to Room 12 to look at the window again. She pushed it gently with both hands. It slid down a little, then stopped. It would not close all the way. She looked closely at the metal latch. It was bent, twisted to one side so it could not hook properly. That explained why the window was open a crack. It wasn't a sign of a break-in at all. It was simply broken.", "Then Maya looked inside the trophy case. On the wooden shelf, right where the trophy used to stand, she noticed something new. There was a pale, wavy stain, as if water had dripped there and then dried. She touched it. The wood felt slightly rough, the way wood gets after it has been wet.", "\"Water,\" Maya murmured. \"Rain must have come through the window.\"", "She wrote everything in her notebook: Latch is bent. Window can't close. Water stain where the trophy stood.", "Just then, she heard heavy footsteps in the hallway. Thump. Thump. Thump. Mr. Brooks was pushing his cleaning cart past the door, humming to himself. He gave Maya a friendly wave.", "Maya waved back. Then she noticed what he was wearing. On his feet were tall black rubber boots, the kind people wear in the rain. On his head was his favorite knit hat. It was dark navy blue, thick, and scratchy-looking, with tiny bits of gray.", "As he turned the corner, he lifted one boot to step over a power cord, and Maya caught a quick look at the bottom. It had a zigzag pattern, just like the footprint.", "Maya's eyes went wide. Was it just a coincidence? Lots of people might own navy hats. Lots of people might own zigzag boots. But a navy hat and zigzag boots, on the same person, who was in the building on Friday?", "Maya's pencil flew across the page. Her mind was racing so fast that when she tried to speak, she began to stammer. \"M-M-Mr. Brooks?\" she called, hurrying into the hallway. \"Could I ask you a few questions?\"", "Mr. Brooks stopped his cart and turned around. \"Of course, Detective,\" he said with a chuckle. \"What can I do for you?\""],
+    bold: ["rumors", "fibers", "alibi", "insisted", "accuse", "coincidence"],
+    quiz: [
+      { t: "mc", q: "What rumor was going around?", o: ["That Jordan stole the trophy", "That Lena took the trophy because of her blue scarf", "That the trophy was in the closet", "That Ms. Patel lost it"], a: 1 },
+      { t: "mc", q: "How is the yarn from the latch different from Lena's scarf?", o: ["It is sky blue and fluffy", "It is dark navy, thick and scratchy", "It is red", "It is exactly the same"], a: 1 },
+      { t: "mc", q: "What is Lena's alibi?", o: ["She was sick at home", "She left at four, and the footprint was made after five", "She was with Maya", "She never came to school"], a: 1 },
+      { t: "mc", q: "Why does the window stay open a crack?", o: ["Someone broke the glass", "The metal latch is bent", "Ms. Patel likes fresh air", "The owls opened it"], a: 1 },
+      { t: "mc", q: "What new clue did Maya find in the trophy case?", o: ["A fingerprint", "A pale, wavy water stain", "A piece of candy", "A note"], a: 1 },
+      { t: "prove", q: "Which sentence points to Mr. Brooks?", o: ["He gave Maya a friendly wave.", "It had a zigzag pattern, just like the footprint.", "Lena let out a long breath.", "\"Water,\" Maya murmured."], a: 1 }
+    ],
+    notebook: { prompt: "Who is your top suspect? Write 5 sentences. Include one line someone in the story says, with quotation marks.", starter: "My top suspect is ___. One clue is ___. Another clue is ___. I ruled out ___ because ___.", target: 50 },
+    clue: { icon: "owl", title: "The Wrong Blue", text: "The yarn is navy, not sky blue. Mr. Brooks has a navy hat and zigzag boots. And there's a water stain in the case." },
+    teaser: "Write your Case Report and name the culprit BEFORE you read the final chapter. Will you be right?"
+  },
+  {
+    id: "w2d5", day: 12, weekday: "Friday", title: "The Surprise", story: "The Vanishing Trophy", label: "The Vanishing Trophy, chapter 4 of 4", notebookFirst: true,
+    recap: "The yarn didn't match Lena's scarf. The latch is bent, there's a water stain in the case, and Mr. Brooks wears a navy hat and zigzag boots. Today you solve the case: write your Case Report BEFORE you read the final chapter!",
+    words: [
+      { w: "admit", m: "to say that something is true, even if it is hard to say", s: "ad|mit" },
+      { w: "protect", m: "to keep something safe from harm", s: "pro|tect" },
+      { w: "embarrassed", m: "feeling silly or uncomfortable in front of others", s: "em|bar|rassed" },
+      { w: "solution", m: "the answer to a problem or mystery", s: "so|lu|tion" },
+      { w: "assume", m: "to think something is true without proof", s: "as|sume" },
+      { w: "conclusion", m: "a decision you make after thinking about the facts", s: "con|clu|sion" }
+    ],
+    wordFill: [
+      { q: "Don't ___ it will rain. Check the weather first.", a: "assume" },
+      { q: "I had to ___ that I ate the last cookie.", a: "admit" },
+      { q: "A helmet will ___ your head.", a: "protect" },
+      { q: "I was ___ when I tripped in front of the class.", a: "embarrassed" },
+      { q: "After looking at all the clues, the detective came to a ___.", a: "conclusion" },
+      { q: "We worked together to find a ___ to the puzzle.", a: "solution" }
+    ],
+    grammar: {
+      title: "Four kinds of sentences",
+      rule: "A <b>statement</b> tells something (.). A <b>question</b> asks something (?). An <b>exclamation</b> shows strong feeling (!). A <b>command</b> tells someone to do something (. or !).",
+      items: [
+        { t: "mc", q: "\"Did you come back over the weekend?\"", o: ["statement", "question", "exclamation", "command"], a: 1 },
+        { t: "mc", q: "\"Close the window.\"", o: ["statement", "question", "exclamation", "command"], a: 3 },
+        { t: "mc", q: "\"Mr. Brooks fixed the latch.\"", o: ["statement", "question", "exclamation", "command"], a: 0 },
+        { t: "mc", q: "\"What a surprise!\"", o: ["statement", "question", "exclamation", "command"], a: 2 },
+        { t: "mc", q: "Week check: which fixes the run-on \"Biscuit escaped Jordan found him.\"?", o: ["Biscuit escaped, Jordan found him.", "Biscuit escaped. Jordan found him.", "Biscuit escaped Jordan, found him."], a: 1 }
+      ]
+    },
+    breaker: {
+      title: "Word Breaker checkpoint",
+      rule: "No new rule today. Show what you've learned! Hint: <b>-sion</b> says \"zhun,\" like <b>-tion</b> says \"shun.\"",
+      words: ["em|bar|rassed", "an|nounce|ment", "prin|ci|pal", "con|clu|sion", "cel|e|bra|tion", "ev|ery|thing"]
+    },
+    passage: ["Mr. Brooks parked his cart in the doorway of Room 12 and leaned on the handle. \"All right, Detective,\" he said kindly. \"Ask away.\"", "Maya took a deep breath and opened her notebook. Ms. Patel, who had just come back from lunch, stood beside her. Soon Lena and Jordan peeked in too.", "\"Mr. Brooks,\" Maya began, \"were you in this classroom after five o'clock on Friday?\"", "\"Well, I mopped it at five,\" he said. \"Then I went home.\"", "\"Did you come back?\" Maya asked. \"Maybe over the weekend?\"", "Mr. Brooks scratched his chin. \"Why do you ask?\"", "Maya pointed to each clue as she explained. \"There's a muddy footprint by the trophy case. It has a zigzag pattern, and it was made after you mopped. Your boots have a zigzag pattern. There was navy yarn caught on the window latch. Your hat is navy. The latch is bent, so the window won't close. And there's a water stain right where the trophy stood.\" She looked up at him. \"I think you were here while it was raining.\"", "For a moment, the room was completely silent. Then Mr. Brooks began to laugh. He laughed so hard that his navy hat slipped down over one eye.", "\"Maya, you found me out,\" he said, pushing the hat back up. \"I admit it. I was here. But I'm not a thief.\"", "Everyone stared at him.", "\"On Saturday afternoon, a big storm blew through town,\" Mr. Brooks explained. \"I always walk around the school on weekends to make sure everything is safe. When I got to the back of the building, I saw this classroom's window flapping open in the wind. Rain was pouring right in. So I hurried inside through the back door. I was in such a rush that I didn't even take off my muddy boots.\"", "\"That explains the footprint,\" Maya said, writing quickly.", "\"I tried to shut the window,\" Mr. Brooks went on, \"but the latch was bent. It must have been banging in the wind for hours. While I was pushing on it, my hat got snagged on the latch. I guess I left a little piece of it behind.\" He touched his hat and laughed again. \"Then I looked over and saw rain dripping right onto the trophy. I didn't want that beautiful trophy to get ruined. So I carried it to the principal's office to protect it and keep it dry. I put it on her desk. She's been away at a meeting all week, so nobody has been in there.\"", "\"Why didn't you tell anyone?\" Ms. Patel asked.", "Mr. Brooks looked embarrassed. His cheeks turned pink. \"I meant to leave a note,\" he said. \"I really did. But I was soaking wet, and I had to put buckets under the leak, and I guess I forgot. I'm very sorry for all the worry I caused.\"", "Ten minutes later, the gleaming trophy was back in its case. Jordan polished the glass with his sleeve, grinning. Mr. Brooks brought his toolbox and fixed the bent latch, and this time the window closed with a firm click.", "Lena turned to the class. \"See?\" she said. \"I told you it wasn't me.\"", "A few of the kids who had blamed her looked down at their shoes. \"Sorry, Lena,\" one of them mumbled.", "Ms. Patel smiled at Maya. \"You found the solution,\" she said. \"And you did it the right way. You didn't assume anything. You looked for proof.\"", "Maya thought about everything that had happened that week. Many people had jumped to a conclusion. Some were sure it was Lena because of a scarf. Some were sure it was Jordan because he looked nervous. And in the end, nobody had stolen the trophy at all.", "\"Sometimes,\" Maya said, closing her notebook, \"the answer surprises even the detective.\"", "That afternoon, Ms. Patel made an announcement to the class. \"Room 12 has two winners this year,\" she said. \"Jordan, for the Spelling Bee. And Maya, for the best detective work this school has ever seen.\"", "Everyone clapped, and Biscuit the hamster tapped on the side of his cage, as if he were cheering too."],
+    bold: ["admit", "protect", "embarrassed", "solution", "assume", "conclusion"],
+    quiz: [
+      { t: "mc", q: "Why did Mr. Brooks come to the school on Saturday?", o: ["To steal the trophy", "A storm blew the window open and rain was pouring in", "To feed Biscuit", "To meet Maya"], a: 1 },
+      { t: "mc", q: "What really caused the navy yarn on the latch?", o: ["Lena's scarf", "Mr. Brooks's hat snagged on the bent latch", "A bird's nest", "Ms. Patel's sweater"], a: 1 },
+      { t: "mc", q: "Where was the trophy the whole time?", o: ["In the supply closet", "In the principal's office, kept dry", "At Jordan's house", "Under the floor"], a: 1 },
+      { t: "mc", q: "Why did Mr. Brooks feel embarrassed?", o: ["He forgot to leave a note", "He broke the trophy", "He fell in the mud", "He lost his keys"], a: 0 },
+      { t: "prove", q: "Which sentence shows Maya solved the case the right way?", o: ["Everyone clapped.", "\"You didn't assume anything. You looked for proof.\"", "Jordan polished the glass with his sleeve, grinning.", "\"Sorry, Lena,\" one of them mumbled."], a: 1 },
+      { t: "mc", q: "What is the big lesson of The Vanishing Trophy?", o: ["Never trust a janitor", "A clue is not proof, so check all the evidence", "Trophies are hard to keep", "Hamsters make good detectives"], a: 1 }
+    ],
+    notebook: { prompt: "CASE REPORT (before you read the final chapter!): Who do you think took the trophy? Name the suspect, give two clues, and say who you ruled out and why.", starter: "I think ___ took the trophy. My first clue is ___. My second clue is ___. I know it was not ___ because ___.", target: 55 },
+    fun: "Readers' theater: read the final chapter again out loud with your grown-ups. You read Maya, and they read Mr. Brooks, Ms. Patel and the narrator. Use your best voices!",
+    clue: { icon: "heart", title: "Case Closed: The Vanishing Trophy", text: "Nobody stole the trophy. Mr. Brooks moved it to protect it from the rain, and forgot to leave a note." },
+    teaser: "A brand-new case! Room 12 wins a sleepover at the Harbor History Museum. But at midnight, a clock that hasn't worked in 100 years begins to chime..."
+  },
+  {
+    id: "w2d6", day: 13, weekday: "Saturday", title: "Night at the Museum", story: "The Silent Clock", label: "NEW CASE! The Silent Clock, chapter 1",
+    recap: "Case #1 is closed! Now a bigger case begins, with more suspects, trickier clues and a code you've never seen before. Keep every clue: this case lasts three weeks.",
+    words: [
+      { w: "curator", m: "the person who takes care of a museum's collection", s: "cu|ra|tor" },
+      { w: "gallery", m: "a room in a museum where things are shown", s: "gal|ler|y" },
+      { w: "exhibit", m: "a group of objects shown together in a museum", s: "ex|hib|it" },
+      { w: "artifact", m: "an object made by people long ago, kept because it's important", s: "ar|ti|fact" },
+      { w: "eerie", m: "strange and a little scary", s: "ee|rie" },
+      { w: "antique", m: "very old and often valuable", s: "an|tique" }
+    ],
+    wordFill: [
+      { q: "The ___ chose which paintings to hang on the wall.", a: "curator" },
+      { q: "We walked through the dinosaur ___ to see the bones.", a: "exhibit" },
+      { q: "Grandma's ___ clock is 150 years old.", a: "antique" },
+      { q: "The empty house was dark and ___.", a: "eerie" }
+    ],
+    grammar: {
+      title: "Commas in a list",
+      rule: "When you list three or more things, put a <b>comma</b> after each one except the last, and put <b>and</b> or <b>or</b> before the last: <i>a whale skeleton, ship models, and a diving suit</i>.",
+      items: [
+        { t: "mc", q: "Which one is written correctly?", o: ["Lena brought a flashlight a notebook and snacks.", "Lena brought a flashlight, a notebook, and snacks.", "Lena brought, a flashlight a notebook, and snacks."], a: 1 },
+        { t: "mc", q: "Which one is written correctly?", o: ["The clock was carved with waves, stars, and sea serpents.", "The clock was carved with waves stars, and sea serpents.", "The clock, was carved with waves stars and sea serpents."], a: 0 },
+        { t: "mc", q: "Which one is written correctly?", o: ["Mr. Ortiz Kai and Mrs. Pemberton stayed overnight.", "Mr. Ortiz, Kai and, Mrs. Pemberton stayed overnight.", "Mr. Ortiz, Kai, and Mrs. Pemberton stayed overnight."], a: 2 }
+      ]
+    },
+    breaker: {
+      title: "Flex the vowel",
+      rule: "If your first try sounds wrong, <b>flex the vowel</b>: if you read it short, try it long, or the other way around. Keep the version that sounds like a real word. <i>cu / ra / tor</i>: \"cure-ay-tor.\" Yes!",
+      words: ["mu|se|um", "cu|ra|tor", "ex|hib|it", "skel|e|ton", "scav|en|ger", "e|nor|mous"]
+    },
+    passage: ["Room 12 had won the school's reading challenge, and the prize was the best one Maya Reyes could imagine: a sleepover at the Harbor History Museum.", "On Saturday evening, sixteen kids in pajamas gathered with their sleeping bags in the museum's grand front hall. Ms. Patel counted heads twice. Jordan had brought a photo of Biscuit for luck. Lena had brought a flashlight, a notebook, and three kinds of snacks. And Maya had brought her detective notebook, just in case.", "\"Welcome, explorers!\" A tall woman with gray curls and red glasses swept down the marble stairs. \"I'm Dr. Hale, the curator. My job is to take care of every object in this museum and to tell its story.\"", "She led them through gallery after gallery. They saw a whale skeleton hanging from the ceiling, a room full of old ship models, and a diving suit made of brass and canvas. But Dr. Hale saved the best exhibit for last.", "In the center of a dim, round room stood a glass case on a stone pedestal. Inside, on a velvet pillow, sat a silver compass about the size of a pocket watch. Its lid was engraved with waves and stars.", "\"This is the Silver Compass of Captain Eliza Marsh,\" Dr. Hale said proudly. \"In 1890, Captain Marsh sailed through a terrible storm using only this compass to find her way home. It's the most valuable artifact in our museum. On Monday morning, it goes on display for the whole city to celebrate our museum's 100th birthday.\"", "Behind the compass, against the wall, stood a giant clock as tall as a doorway. Its wooden case was carved with sea serpents, and its golden hands were frozen at 3:17.", "\"That clock stopped in 1926, the year this museum opened,\" Dr. Hale said. \"No one has ever been able to fix it. Some people say it's waiting for something.\"", "Lena shivered. \"That's eerie,\" she whispered.", "Next, Dr. Hale introduced the other grown-ups who would stay in the museum overnight. Mr. Ortiz, the night guard, was a friendly man with a big laugh and a ring of jangling keys. Kai, a sixteen-year-old museum volunteer, would help with the activities. He wore headphones around his neck and kept glancing at the clock. And Mrs. Pemberton, an elegant woman in a fur hat, was a collector of antique ship instruments who had given the museum a lot of money. She would be sleeping in the museum's guest room.", "\"I've been trying to buy that compass for years,\" Mrs. Pemberton told the kids with a tight smile. \"But Dr. Hale simply won't sell it.\"", "\"It belongs to the city,\" Dr. Hale said firmly. \"Not to any one person.\"", "Maya wrote every name in her notebook. She didn't know why. It just felt important.", "After a flashlight scavenger hunt, hot chocolate, and a spooky story from Mr. Ortiz, it was time for bed. The kids unrolled their sleeping bags in the whale gallery, right under the giant skeleton. Ms. Patel turned off the lights. Soon, the room filled with the sound of sleeping breaths.", "But Maya couldn't sleep. The museum made strange noises at night: creaks, clicks, and the hum of the heating vents. She lay in the dark, staring up at the whale's enormous ribs.", "Then she heard it.", "BONG.", "It came from the round room. A deep, heavy chime that shook the floor.", "BONG. BONG.", "Maya sat straight up. Lena sat up beside her. \"Is that the clock?\" Lena whispered.", "BONG. BONG. BONG.", "Maya counted. Seven. Eight. Nine. Ten. Eleven. Twelve.", "The clock that hadn't worked in a hundred years was striking midnight.", "Then the chimes stopped, and in the silence that followed, Maya heard something else: quick, soft footsteps hurrying across the marble floor, and the quiet click of a door closing.", "Maya grabbed her flashlight. Lena grabbed Maya's hand.", "\"Maya,\" Lena whispered, \"whoever that is, they're not supposed to be there.\"", "Maya slid out of her sleeping bag. Somewhere in the dark museum, something was happening.", "And she was going to find out what."],
+    bold: ["curator", "gallery", "exhibit", "artifact", "eerie", "antique"],
+    quiz: [
+      { t: "mc", q: "Why is the Silver Compass so special?", o: ["It is made of gold", "Captain Marsh used it to get home through a terrible storm in 1890", "It glows in the dark", "It belongs to Mrs. Pemberton"], a: 1 },
+      { t: "mc", q: "What is strange about the giant clock?", o: ["It runs backward", "It stopped in 1926 and no one has been able to fix it", "It has no hands", "It is made of glass"], a: 1 },
+      { t: "mc", q: "Which grown-up said she wanted to buy the compass?", o: ["Dr. Hale", "Ms. Patel", "Mrs. Pemberton", "Lena"], a: 2 },
+      { t: "mc", q: "What did Kai keep doing?", o: ["Eating snacks", "Glancing at the clock", "Taking photos", "Sleeping"], a: 1 },
+      { t: "prove", q: "Which sentence tells what Maya heard after the clock struck twelve?", o: ["The museum made strange noises at night.", "Quick, soft footsteps hurrying across the marble floor, and the quiet click of a door closing.", "Soon, the room filled with the sound of sleeping breaths.", "Lena shivered."], a: 1 }
+    ],
+    notebook: { prompt: "Pick one grown-up at the museum. What did you notice about them? Is anything suspicious?", starter: "I noticed that ___. This might be suspicious because ___.", target: 20 },
+    fun: "Suspect Cards: on paper, make a card for Dr. Hale, Mr. Ortiz, Kai and Mrs. Pemberton. Write their job and what you noticed. Keep them! You'll need them for this case.",
+    clue: { icon: "flash", title: "The Silent Clock", text: "A clock stopped since 1926 strikes midnight. Then quick footsteps hurry away in the dark." },
+    teaser: "What did Maya find in the round room? And why is everyone screaming in the morning?"
+  },
+  {
+    id: "w2d7", day: 14, weekday: "Sunday", title: "The Fake Compass", story: "The Silent Clock", label: "The Silent Clock, chapter 2",
+    recap: "At a museum sleepover, Maya met four grown-ups and saw the priceless Silver Compass. At midnight, a clock that hadn't worked in 100 years struck twelve, and footsteps hurried away.",
+    words: [
+      { w: "replica", m: "a copy made to look like the real thing", s: "rep|li|ca" },
+      { w: "inspect", m: "to look at something very closely", s: "in|spect" },
+      { w: "authentic", m: "real; not fake", s: "au|then|tic" },
+      { w: "motive", m: "a reason for doing something", s: "mo|tive" },
+      { w: "baffled", m: "totally confused", s: "baf|fled" },
+      { w: "culprit", m: "the person who did something wrong", s: "cul|prit" }
+    ],
+    wordFill: [
+      { q: "The toy dinosaur is a ___ of a real fossil.", a: "replica" },
+      { q: "The math puzzle left me completely ___.", a: "baffled" },
+      { q: "Is this an ___ dollar bill, or a fake?", a: "authentic" },
+      { q: "The dog was the ___ who ate my sandwich!", a: "culprit" }
+    ],
+    grammar: {
+      title: "their, there, they're",
+      rule: "<b>their</b> = belongs to them (<i>their sleeping bags</i>). <b>there</b> = a place (<i>over there</i>; it has <i>here</i> inside it). <b>they're</b> = they are (<i>They're not supposed to be here</i>). Trick: if you can say \"they are,\" use they're.",
+      items: [
+        { t: "mc", q: "The kids grabbed ___ flashlights.", o: ["their", "there", "they're"], a: 0 },
+        { t: "mc", q: "___ going to the round room.", o: ["Their", "There", "They're"], a: 2, hint: "Can you say \"They are going\"?" },
+        { t: "mc", q: "The envelope was taped right ___.", o: ["their", "there", "they're"], a: 1 },
+        { t: "mc", q: "The grown-ups argued about ___ keys.", o: ["their", "there", "they're"], a: 0 }
+      ]
+    },
+    breaker: {
+      title: "On your own",
+      rule: "You know every trick now: syllables, compound words, two consonants, one consonant, peeling parts, -le, -tion, vowel teams, bossy r, tricky endings and flexing. Break these words on your own!",
+      words: ["rep|li|ca", "au|then|tic", "pen|du|lum", "de|tec|tive", "re|cent|ly", "sym|bols"]
+    },
+    passage: ["Maya and Lena tiptoed across the whale gallery, stepping carefully around their sleeping classmates. Their flashlight beams wobbled across the marble floor. By the time they reached the round room, everything was silent.", "The giant clock stood against the wall, still and quiet. Its golden hands now pointed straight up at twelve.", "\"It moved,\" Lena whispered. \"It was at 3:17 before. I'm sure of it.\"", "Maya swept her flashlight around the room. The glass case was in its place. Inside, the Silver Compass sat on its velvet pillow, gleaming. Nothing seemed out of place. Whoever had been here was gone.", "\"Girls?\" A light shone in their faces. It was Mr. Ortiz, the night guard. \"What are you doing out of bed?\"", "\"The clock chimed,\" Maya said. \"Didn't you hear it?\"", "Mr. Ortiz scratched his head. \"I heard something. I was checking the back doors. They're all locked tight, same as always.\" He walked them back to the whale gallery. \"Get some sleep, detectives. Old buildings make strange sounds.\"", "But in the morning, a scream woke up the entire museum.", "Everyone rushed to the round room. Dr. Hale stood beside the open glass case, holding the Silver Compass in her trembling hand.", "\"This is not the real compass,\" she said. \"It's a fake. A replica.\"", "\"How can you tell?\" asked Ms. Patel.", "Dr. Hale held it out. \"The real compass is made of solid silver. It's heavy. This one is far too light. It's painted plastic. And look.\" She turned it over. \"The real compass has Captain Marsh's initials engraved on the back: E.M. This one has nothing.\"", "Maya stepped closer to inspect the fake. Dr. Hale was right. The waves and stars on the lid looked almost authentic, but the back was smooth and blank.", "\"Someone swapped it during the night,\" Dr. Hale said. \"And the celebration is tomorrow morning! Thousands of people are coming to see it.\"", "\"Call the police,\" said Mrs. Pemberton, pulling her robe tight. She looked very upset, or at least she was acting upset.", "\"The alarm never went off,\" Mr. Ortiz said, frowning. \"And every outside door was locked from the inside all night. Whoever did this never left the building.\"", "The room went silent. Slowly, everyone looked at one another.", "Maya opened her notebook. Besides Ms. Patel, four grown-ups had spent the night in the museum: Dr. Hale, Mr. Ortiz, Kai, and Mrs. Pemberton.", "Lena leaned close. \"Who has a motive?\" she whispered. \"A reason to do it?\"", "Maya thought hard. Mrs. Pemberton had wanted to buy the compass for years. Mr. Ortiz had keys to everything. Kai had kept staring at the clock, and Lena remembered that he had disappeared for an hour before bedtime. Even Dr. Hale could not be ruled out yet.", "\"We can't accuse anyone,\" Maya whispered back. \"Remember the trophy? A clue is not the same as proof.\"", "Dr. Hale looked baffled. \"I don't understand it,\" she said. \"The case has a special lock. Only two people have the key: me and Mr. Ortiz.\"", "\"Then the culprit used one of those keys,\" said Mrs. Pemberton sharply, staring right at Mr. Ortiz.", "Mr. Ortiz's face turned red. \"Now hold on just a minute,\" he said.", "While the grown-ups argued, Maya walked slowly around the giant clock. Something about it was bothering her. A clock that hadn't worked in a hundred years had suddenly chimed at the exact moment someone was sneaking through the museum. That couldn't be a coincidence.", "She looked closely at the clock's carved wooden door. There was a thin gap along one edge, as if it had been opened recently. She pulled gently. The door swung open with a creak.", "Inside, behind the long brass pendulum, something white was taped to the wood. It was an envelope.", "Maya's heart pounded as she pulled it free. On the front, in neat black letters, were three words:", "TO THE DETECTIVE.", "Inside was a single card covered in strange symbols: little boxes, corners, and dots, unlike any code Maya had ever seen. And beneath the symbols, one sentence was written in plain English:", "You have until the clock strikes again."],
+    bold: ["replica", "inspect", "authentic", "motive", "baffled", "culprit"],
+    quiz: [
+      { t: "mc", q: "When Maya and Lena reached the round room at midnight, what had changed?", o: ["The compass was gone", "The clock's hands had moved from 3:17 to twelve", "The lights were on", "The case was broken"], a: 1 },
+      { t: "mc", q: "How did Dr. Hale know the compass was a fake?", o: ["It was too light and had no E.M. initials on the back", "It was the wrong color", "It was ticking", "It had a price tag"], a: 0 },
+      { t: "mc", q: "Why does Mr. Ortiz say the culprit never left the building?", o: ["He was watching the door all night", "The alarm never went off and every door was locked from the inside", "There was snow outside", "The kids would have heard"], a: 1 },
+      { t: "mc", q: "Who has a clear motive so far?", o: ["Lena", "Mrs. Pemberton, who wanted to buy the compass", "Ms. Patel", "Jordan"], a: 1 },
+      { t: "prove", q: "Which sentence tells where Maya found the envelope?", o: ["The glass case was in its place.", "Inside, behind the long brass pendulum, something white was taped to the wood.", "The room went silent.", "Mr. Ortiz's face turned red."], a: 1 }
+    ],
+    notebook: { prompt: "Who do you suspect most right now? Give one reason (a motive or a clue).", starter: "Right now I suspect ___ because ___.", target: 25 },
+    fun: "Case Board: on paper, make two columns for each suspect: Motive (a reason) and Means (could they open the case?). Fill in what you know so far.",
+    clue: { icon: "card", title: "TO THE DETECTIVE", text: "A card covered in strange symbols, hidden in the clock. \"You have until the clock strikes again.\"" },
+    teaser: "Next week: the strange symbols are a real code, used for hundreds of years. Can you crack it before the clock strikes again?"
+  }
+);
+
 </script>
 <script>
 {
@@ -515,6 +858,9 @@ const words = (t) => (String(t).trim().match(/[A-Za-z0-9'’-]+/g) || []).length
 const shuffle = (a, seed) => { const r = a.slice(); let s = seed || 7; for (let i = r.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
 const STEPS = [["recap", "Story so far"], ["words", "Words to Know"], ["grammar", "Grammar"], ["breaker", "Word Breaker"], ["read", "Read the chapter"], ["quiz", "Detective Quiz"], ["notebook", "Notebook"], ["done", "Case notes"]];
+const STEPS_REPORT = [["recap", "Story so far"], ["words", "Words to Know"], ["grammar", "Grammar"], ["breaker", "Word Breaker"], ["notebook", "Case Report"], ["read", "Read the chapter"], ["quiz", "Detective Quiz"], ["done", "Case notes"]];
+const stepsFor = (c) => (c.notebookFirst ? STEPS_REPORT : STEPS);
+const stepIdx = (c, key) => stepsFor(c).findIndex((s) => s[0] === key);
 const RANKS = [[0, "Rookie"], [100, "Junior Detective"], [250, "Detective"], [450, "Senior Detective"], [700, "Chief Inspector"]];
 const DEFAULT_REWARDS = [
   { id: "r1", name: "Choose dinner tonight", cost: 5, icon: "pizza", note: "You pick what the family eats." },
@@ -534,7 +880,9 @@ const BADGES = [
   ["streak3", "3-Day Streak", "Three days in a row"],
   ["streak7", "7-Day Streak", "A whole week in a row"],
   ["writer", "Star Writer", "3 notebook entries approved"],
-  ["case1", "Case Closed", "Solved The Lighthouse Code (+3 bonus stars)"]
+  ["case1", "Lighthouse Solved", "Solved The Lighthouse Code (+3 bonus stars)"],
+  ["trophy", "Trophy Found", "Solved The Vanishing Trophy (+3 bonus stars)"],
+  ["mile1", "Milestone 1", "14 days of detective training (+5 bonus stars)"]
 ];
 
 function fresh() {
@@ -638,7 +986,7 @@ function useLocal(msg) { const l = local(true); if (l) S = merge(l); store = msg
 const rec = (id) => (S.ch[id] = S.ch[id] || { step: 0, done: false, sk: {} });
 const peek = (id) => S.ch[id] || { step: 0, done: false, sk: {} };
 function starsFor(id) { const r = peek(id); if (!r.done) return 0; return 1 + ((r.quizFirst ?? 0) >= S.starMark ? 1 : 0) + (r.writing && r.writing.status === "approved" ? 1 : 0); }
-function totalStars() { return CH.reduce((a, c) => a + starsFor(c.id), 0) + (S.badges.case1 ? 3 : 0); }
+function totalStars() { return CH.reduce((a, c) => a + starsFor(c.id), 0) + (S.badges.case1 ? 3 : 0) + (S.badges.trophy ? 3 : 0) + (S.badges.mile1 ? 5 : 0); }
 const avail = () => totalStars() - S.spent;
 function unlocked(i) {
   if (i === 0) return true;
@@ -662,6 +1010,8 @@ function checkBadges() {
   if (S.streak.count >= 7) earn("streak7");
   if (CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "approved").length >= 3) earn("writer");
   if (peek("w1d7").done) earn("case1");
+  if (peek("w2d5").done) earn("trophy");
+  if (peek("w2d7").done) earn("mile1");
 }
 function bumpStreak() {
   const s = S.streak, t = today();
@@ -700,22 +1050,23 @@ function viewHome() {
   const i = currentIdx();
   let hero;
   if (i >= CH.length) {
-    hero = `<div class="kicker">Week 1 complete</div><h1>Case closed!</h1><p>You solved <b>The Lighthouse Code</b> in seven days. Week 2, <i>The Vanishing Trophy</i>, is on its way.</p><button class="btn" data-act="go" data-v="board">See your Case Board</button>`;
+    hero = `<div class="kicker">Milestone 1 complete</div><h1>14 days. Two cases solved!</h1><p>You cracked <b>The Lighthouse Code</b> and found <b>The Vanishing Trophy</b>. <i>The Silent Clock</i> continues soon. Can you read the strange symbols?</p><button class="btn" data-act="go" data-v="board">See your Case Board</button>`;
   } else if (unlocked(i)) {
     const c = CH[i], r = peek(c.id);
-    hero = `<div class="kicker">Today's chapter \u00b7 Day ${c.day} of 14 \u00b7 ${c.weekday}</div><h1>${esc(c.title)}</h1><p>${i === 0 ? "A light is blinking in a lighthouse that has been dark for thirty years. Who is up there?" : esc(CH[i - 1].teaser)}</p><button class="btn" data-act="open" data-i="${i}">${r.step > 0 ? "Keep going" : "Start chapter " + c.day}</button>`;
+    hero = `<div class="kicker">Today's chapter \u00b7 Day ${c.day} of 14 \u00b7 ${c.weekday}</div><h1>${esc(c.title)}</h1><p>${i === 0 ? "A light is blinking in a lighthouse that has been dark for thirty years. Who is up there?" : esc(CH[i - 1].teaser)}</p><button class="btn" data-act="open" data-i="${i}">${r.step > 0 ? "Keep going" : "Start day " + c.day}</button>`;
   } else {
-    hero = `<div class="kicker">Great work today!</div><h1>Chapter ${CH[i].day} unlocks tomorrow</h1><p>Next time: ${esc(CH[i - 1].teaser)}</p><p class="small">Unlocks in about ${untilMidnight()}. Detectives solve one chapter a day.</p><button class="btn2" data-act="open" data-i="${i - 1}">Read today's chapter again</button>`;
+    hero = `<div class="kicker">Great work today!</div><h1>Day ${CH[i].day} unlocks tomorrow</h1><p>Next time: ${esc(CH[i - 1].teaser)}</p><p class="small">Unlocks in about ${untilMidnight()}. Detectives solve one chapter a day.</p><button class="btn2" data-act="open" data-i="${i - 1}">Read today's chapter again</button>`;
   }
   const g = goalReward(), have = avail(), need = Math.max(0, g.cost - have), pct = Math.min(100, Math.round((have / g.cost) * 100));
   const returned = CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "returned");
-  const path = CH.map((c, k) => {
+  const node = (c, k) => {
     const r = peek(c.id), st = starsFor(c.id), now = k === i && unlocked(k);
     return `<button class="node ${r.done ? "done" : ""} ${now ? "now" : ""}" ${r.done || now ? `data-act="open" data-i="${k}"` : "disabled"} aria-label="Chapter ${c.day}: ${esc(c.title)}">
       <span class="dot">${r.done || now ? c.day : icon("lock", 20, 'style="color:var(--soft)"')}</span>
-      <span>${c.weekday.slice(0, 3)}</span>
+      <span>${c.weekday.slice(0, 3)} \u00b7 ${c.day}</span>
       <span class="stars">${[0, 1, 2].map((n) => STAR(n < st, 14)).join("")}</span></button>`;
-  }).join("");
+  };
+  const path = [0, 7].map((s) => `<h3 class="small muted" style="margin:14px 0 0">Week ${s / 7 + 1}: ${esc(s ? "The Vanishing Trophy + The Silent Clock" : "The Lighthouse Code")}</h3><div class="path">${CH.slice(s, s + 7).map((c, j) => node(c, s + j)).join("")}</div>`).join("");
   const done = CH.filter((c) => peek(c.id).done).length;
   return `<div class="grid2">
     <section class="hero">${"<div>" + hero + "</div>"}${LIGHTHOUSE}</section>
@@ -728,21 +1079,22 @@ function viewHome() {
     </section>
   </div>
   ${returned.length ? `<div class="note sec"><b>A note from your grown-up:</b> ${esc(returned[0].writing.note || "Please take another look at your notebook.")} <button class="btn2" data-act="rewrite" data-id="${returned[0].id}">Fix my notebook</button></div>` : ""}
-  <section class="card sec"><h2>The Lighthouse Code</h2>
-    <div class="muted small">Milestone 1 \u00b7 ${done} of 14 days done</div>
+  <section class="card sec"><h2>Milestone 1: 14 days</h2>
+    <div class="muted small">${done} of 14 days done${done < 14 ? ` \u00b7 ${14 - done} to go for +5 bonus stars` : ""}</div>
     <div class="bar" style="margin-top:8px"><i style="width:${(done / 14) * 100}%"></i></div>
-    <div class="path">${path}</div></section>
+    ${path}</section>
   <section class="card sec"><h2>Badges</h2><div class="badges">${BADGES.map((b) => `<span class="badge ${S.badges[b[0]] ? "" : "off"}" title="${esc(b[2])}">${icon("medal", 28)} ${esc(b[1])}</span>`).join("")}</div>
   <p class="small muted">${rankLine()}</p></section>`;
 }
 function rankLine() { const r = rank(); return `Rank: <b>${esc(r.name)}</b> \u00b7 ${S.xp} XP${r.next ? ` \u00b7 ${r.next[0] - S.xp} XP to ${r.next[1]}` : ""} \u00b7 Saved: ${store === "cloud" ? "in your Claude account" : esc(store)}`; }
 
 function viewBoard() {
-  return `<h1>Case Board</h1><p class="muted">Every chapter you finish pins a new clue to your board.</p><div class="boardgrid">` + CH.map((c) => {
+  const stories = [...new Set(CH.map((c) => c.story))];
+  return `<h1>Case Board</h1><p class="muted">Every chapter you finish pins a new clue to your board.</p>` + stories.map((st) => `<h2 class="sec">${esc(st)}</h2><div class="boardgrid">` + CH.filter((c) => c.story === st).map((c) => {
     const d = peek(c.id).done;
     return d ? `<div class="clue">${icon(c.clue.icon, 64)}<div><div class="small muted">Day ${c.day}</div><h3>${esc(c.clue.title)}</h3><div>${esc(c.clue.text)}</div></div></div>`
-             : `<div class="clue lock">${icon("lock", 48, 'style="color:var(--soft)"')}<div><div class="small muted">Day ${c.day}</div><h3>Locked clue</h3><div class="muted">Finish chapter ${c.day} to reveal it.</div></div></div>`;
-  }).join("") + `</div>`;
+             : `<div class="clue lock">${icon("lock", 48, 'style="color:var(--soft)"')}<div><div class="small muted">Day ${c.day}</div><h3>Locked clue</h3><div class="muted">Finish day ${c.day} to reveal it.</div></div></div>`;
+  }).join("") + `</div>`).join("");
 }
 
 function viewChest() {
@@ -764,18 +1116,18 @@ function viewChest() {
 
 // ---------- player ----------
 function viewPlay() {
-  const c = CH[U.idx], r = rec(c.id), step = STEPS[U.step][0];
-  const side = STEPS.map((s, k) => `<div class="${k === U.step ? "on" : ""} ${k < r.step || r.done ? "ok" : ""}"><b>${k < r.step || r.done ? icon("check", 14) : k + 1}</b>${s[1]}</div>`).join("");
+  const c = CH[U.idx], r = rec(c.id), ST = stepsFor(c), step = ST[U.step][0];
+  const side = ST.map((s, k) => `<div class="${k === U.step ? "on" : ""} ${k < r.step || r.done ? "ok" : ""}"><b>${k < r.step || r.done ? icon("check", 14) : k + 1}</b>${s[1]}</div>`).join("");
   return `<div class="player"><aside class="steps" aria-label="Chapter steps">${side}</aside><section class="card">
-    <div class="small muted">Day ${c.day} \u00b7 ${c.weekday} \u00b7 The Lighthouse Code, chapter ${c.day} of 7</div>
+    <div class="small muted">Day ${c.day} of 14 \u00b7 ${c.weekday} \u00b7 ${esc(c.label)}</div>
     ${stepHTML(c, r, step)}</section></div>`;
 }
 function stepHTML(c, r, step) {
-  if (step === "recap") return `<h1>${esc(c.title)}</h1><div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook.</p><div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
+  if (step === "recap") return `<h1>${esc(c.title)}</h1><div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>${c.notebookFirst ? "Today you'll learn new words and grammar, practice breaking long words, then write your Case Report and name the culprit BEFORE you read the final chapter!" : "Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook."}</p><div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
   if (step === "words") {
     const cards = c.words.map((w) => `<div class="wcard"><h3>${esc(w.w)} <button class="spk" data-act="say" data-t="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">${icon("spk", 18)} Hear</button></h3><div class="small muted">${esc(w.s.split("|").join(" \u00b7 "))}</div><div>${esc(w.m)}</div></div>`).join("");
     const items = c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) }));
-    return `<h2>Words to Know</h2><p class="muted">Read each word and tap Hear. Then use them below.</p><div class="wcards">${cards}</div><h3>Fill in the blanks</h3>${itemsHTML("words", items)}`;
+    return `<h2>Words to Know</h2><p class="muted">Read each word and tap Hear. Then use them below.</p><div class="wcards">${cards}</div>${c.wordPart ? `<div class="rule"><b>Word part:</b> ${esc(c.wordPart)}</div>` : ""}<h3>Fill in the blanks</h3>${itemsHTML("words", items)}`;
   }
   if (step === "grammar") return `<h2>Grammar: ${esc(c.grammar.title)}</h2><div class="rule">${c.grammar.rule}</div>${itemsHTML("grammar", c.grammar.items)}`;
   if (step === "breaker") return breakerHTML(c);
@@ -795,16 +1147,16 @@ function stepHTML(c, r, step) {
   if (step === "notebook") {
     const n = c.notebook, w = r.writing, draft = r.draft ?? (w ? w.text : "");
     const min = Math.ceil(n.target * 0.5);
-    return `<h2>Detective Notebook</h2><div class="rule"><b>${esc(n.prompt)}</b>${n.starter ? `<div class="small" style="margin-top:6px">Starter: ${esc(n.starter)}</div>` : ""}</div>
+    return `<h2>${c.notebookFirst ? "Case Report" : "Detective Notebook"}</h2><div class="rule"><b>${esc(n.prompt)}</b>${n.starter ? `<div class="small" style="margin-top:6px">Starter: ${esc(n.starter)}</div>` : ""}</div>
       ${w && w.status === "returned" ? `<div class="note" style="margin-bottom:12px"><b>Note from your grown-up:</b> ${esc(w.note || "")}</div>` : ""}
       <p class="small muted">Say your answer out loud first, then type it. Goal: ${n.target} words.</p>
       <label for="nb" class="small">My notebook</label><textarea id="nb" spellcheck="true">${esc(draft)}</textarea>
       <div class="meter"><span id="wc"><b>${words(draft)}</b> / ${n.target} words</span><div class="bar"><i id="wcbar" style="width:${Math.min(100, (words(draft) / n.target) * 100)}%"></i></div></div>
-      <div class="actions">${n.starter ? `<button class="btn2" data-act="starter">Use the starter</button>` : ""}<button class="btn" id="nbsend" data-act="submit" ${words(draft) < min ? "disabled" : ""}>Send to my grown-up</button><span class="small muted" id="nbmin">${words(draft) < min ? `Write at least ${min} words to send.` : ""}</span></div>`;
+      <div class="actions">${n.starter ? `<button class="btn2" data-act="starter">Use the starter</button>` : ""}<button class="btn" id="nbsend" data-act="submit" ${words(draft) < min ? "disabled" : ""}>${c.notebookFirst && !r.done ? "Send it, then read the final chapter" : "Send to my grown-up"}</button><span class="small muted" id="nbmin">${words(draft) < min ? `Write at least ${min} words to send.` : ""}</span></div>`;
   }
   // done
   const st = starsFor(c.id), w = r.writing || {};
-  return `<div style="text-align:center"><h1>Chapter ${c.day} solved!</h1><div class="done-stars">${[0, 1, 2].map((n) => STAR(n < st, 64)).join("")}</div>
+  return `<div style="text-align:center"><h1>Day ${c.day} solved!</h1><div class="done-stars">${[0, 1, 2].map((n) => STAR(n < st, 64)).join("")}</div>
     <p>${st >= 2 ? "Super detective work on the quiz!" : "Chapter complete!"} ${w.status === "approved" ? "Your grown-up approved your notebook." : "Your third star comes when a grown-up approves your notebook."}</p></div>
     <h3>New clue for your Case Board</h3><div class="clue">${icon(c.clue.icon, 64)}<div><h3>${esc(c.clue.title)}</h3><div>${esc(c.clue.text)}</div></div></div>
     ${c.fun ? `<div class="note sec"><b>Weekend fun:</b> ${esc(c.fun)}</div>` : ""}
@@ -911,27 +1263,31 @@ function brkCheck(k) {
 function openChapter(i) {
   const c = CH[i], r = rec(c.id);
   U.view = "play"; U.idx = i; U.items = {};
-  U.step = r.done ? STEPS.length - 1 : Math.min(r.step, STEPS.length - 1);
+  U.step = r.done ? stepsFor(c).length - 1 : Math.min(r.step, stepsFor(c).length - 1);
   render(); scrollTo(0, 0);
 }
 function next() {
-  const c = CH[U.idx], r = rec(c.id);
+  const c = CH[U.idx], r = rec(c.id), last = stepsFor(c).length - 1;
   if (U.step >= r.step && !r.done) { r.step = U.step + 1; addXP(10); save(); }
-  U.step = Math.min(U.step + 1, STEPS.length - 1);
+  U.step = Math.min(U.step + 1, last);
+  if (U.step === last && !r.done) finish(c, r);
   render(); scrollTo(0, 0);
+}
+function finish(c, r) {
+  r.done = true; r.doneDate = today(); r.step = stepsFor(c).length - 1; bumpStreak(); addXP(20);
+  if (S.override === c.id) S.override = null;
+  checkBadges(); save();
 }
 function submitNotebook() {
   const c = CH[U.idx], r = rec(c.id), text = ($("#nb") || {}).value || "";
   if (words(text) < Math.ceil(c.notebook.target * 0.5)) return;
-  const firstTime = !r.done;
+  const again = !!r.writing;
   r.writing = { text, words: words(text), status: "pending", date: today(), note: (r.writing && r.writing.note) || "" };
   delete r.draft;
-  if (firstTime) {
-    r.done = true; r.doneDate = today(); r.step = STEPS.length - 1; bumpStreak(); addXP(20);
-    if (S.override === c.id) S.override = null;
-  } else toast("Sent again. Nice fixing!");
-  checkBadges(); save();
-  U.step = STEPS.length - 1; render(); scrollTo(0, 0);
+  save();
+  if (r.done) { toast("Sent again. Nice fixing!"); U.step = stepsFor(c).length - 1; render(); scrollTo(0, 0); return; }
+  if (again) toast("Sent!");
+  next();
 }
 
 // ---------- parent ----------
@@ -1011,7 +1367,7 @@ document.addEventListener("click", (e) => {
   else if (a === "saychunks") say(chunksText(d.t));
   else if (a === "closepop") hidePop();
   else if (a === "big") { U.big = !U.big; render(); }
-  else if (a === "back-read") { U.step = STEPS.findIndex((s) => s[0] === "read"); render(); }
+  else if (a === "back-read") { U.step = stepIdx(CH[U.idx], "read"); render(); }
   else if (a === "pick") { const st = U.items[d.k]; st.s[+d.i].val = +d.j; render(); }
   else if (a === "up" || a === "down") { const x = U.items[d.k].s[+d.i], p = +d.p, q = a === "up" ? p - 1 : p + 1; [x.val[p], x.val[q]] = [x.val[q], x.val[p]]; render(); }
   else if (a === "check") check(d.k);
@@ -1019,7 +1375,7 @@ document.addEventListener("click", (e) => {
   else if (a === "brkcheck") brkCheck(+d.i);
   else if (a === "starter") { const nb = $("#nb"); if (nb && !nb.value.trim()) { nb.value = CH[U.idx].notebook.starter.replace(/___/g, "..."); nb.dispatchEvent(new Event("input", { bubbles: true })); } nb && nb.focus(); }
   else if (a === "submit") submitNotebook();
-  else if (a === "rewrite") { const i = CH.findIndex((c) => c.id === d.id); U.view = "play"; U.idx = i; U.step = STEPS.findIndex((s) => s[0] === "notebook"); render(); }
+  else if (a === "rewrite") { const i = CH.findIndex((c) => c.id === d.id); U.view = "play"; U.idx = i; U.step = stepIdx(CH[i], "notebook"); render(); }
   else if (a === "goal") { S.goal = d.id; save(); toast("New goal set!"); render(); }
   else if (a === "claim") { const r = S.rewards.find((x) => x.id === d.id); if (r && avail() >= r.cost) { S.claims.push({ id: "c" + Date.now(), rid: r.id, date: today(), status: "pending" }); save(); toast("Asked! A grown-up will say yes in the Grown-ups area."); render(); } }
   else if (a === "ptab") { U.ptab = d.v; render(); }
@@ -1031,7 +1387,7 @@ document.addEventListener("click", (e) => {
   else if (a === "addrw") { S.rewards.push({ id: "r" + Date.now(), name: "New reward", cost: 10, icon: "gift", note: "" }); save(); render(); }
   else if (a === "copybk") { const t = $("#bk"); try { navigator.clipboard.writeText(t.value).then(() => toast("Backup code copied."), () => { t.select(); toast("Press Ctrl+C to copy."); }); } catch (err) { t.select(); toast("Press Ctrl+C to copy."); } }
   else if (a === "restore") { try { const d = JSON.parse($("#rs").value); if (!d || typeof d !== "object" || !d.ch) throw 0; S = merge(d); save(); flush(); toast("Progress restored."); render(); } catch (err) { toast("That backup code didn't work. Copy the whole code and try again."); } }
-  else if (a === "unlock") { const i = currentIdx(); if (i < CH.length) { S.override = CH[i].id; save(); toast("Chapter " + CH[i].day + " is unlocked."); render(); } }
+  else if (a === "unlock") { const i = currentIdx(); if (i < CH.length) { S.override = CH[i].id; save(); toast("Day " + CH[i].day + " is unlocked."); render(); } }
 });
 document.addEventListener("input", (e) => {
   const el = e.target, d = el.dataset;
