@@ -51,6 +51,15 @@ body.gated .nav,body.gated .chips{display:none}
 .avapick label:has(input:checked){border-color:var(--coral)}.avapick label:has(input:focus-visible){outline:3px solid var(--coral)}
 .kidrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
+<style>
+.pic{margin:22px 0 26px;border-radius:20px;overflow:hidden;background:var(--foam);box-shadow:0 2px 0 var(--line)}
+.pic svg{display:block;width:100%;height:auto}
+.pic figcaption{padding:12px 16px 14px;font-size:16px;line-height:1.45}
+.pic .eye{display:flex;gap:6px;align-items:flex-start;margin-top:6px;color:var(--sea);font-size:15px}
+.pic .eye svg{width:18px;height:18px;flex:none;margin-top:2px;display:inline}
+.pic.recap{max-width:560px;margin:4px 0 16px}
+.read.big .pic figcaption{font-size:18px}
+</style>
 <header class="top"><div class="wrap">
   <button class="brand" data-act="go" data-v="home" aria-label="Detective Academy home">
     <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 12h8l3 24H13z" fill="#fff"/><path d="M16 20h8M15 28h10" stroke="#e85a43" stroke-width="3"/><rect x="15" y="6" width="10" height="6" rx="1" fill="#ffc23c"/><path d="M14 6h12l-6-4z" fill="#e85a43"/></svg>
@@ -170,6 +179,241 @@ td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size
 </style>
 <div id="pop" role="dialog" aria-label="Word helper"></div>
 <div id="toast" role="status"></div>
+<script>
+// Detective Academy story art: original flat illustrations drawn in SVG.
+// One shared character set keeps Nora, Grandpa, Maya and friends looking the same in every chapter.
+window.ART = (() => {
+  // ---------- tiny SVG helpers ----------
+  const R = (x, y, w, h, f, ex = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex}/>`;
+  const C = (x, y, r, f, ex = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+  const E = (x, y, rx, ry, f, ex = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${ex}/>`;
+  const P = (d, f, ex = "") => `<path d="${d}" fill="${f}" ${ex}/>`;
+  const L = (x1, y1, x2, y2, s, w = 4, ex = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" ${ex}/>`;
+  const T = (x, y, s, size, f, ex = "") => `<text x="${x}" y="${y}" font-family="'Baloo 2','Lexend',system-ui,sans-serif" font-weight="800" font-size="${size}" fill="${f}" text-anchor="middle" ${ex}>${s}</text>`;
+  const G = (tr, inner) => `<g transform="${tr}">${inner}</g>`;
+  const rng = (seed) => () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+  // ---------- palette ----------
+  const K = { ink: "#1b2b2a", white: "#fffdf7", sea: "#0d5c63", deep: "#0a3d42", foam: "#dcefeb", coral: "#e85a43", sun: "#ffc23c", wood: "#9c6b3f", woodD: "#6e4726", stone: "#c9c3b6", night: "#0f2a3a", night2: "#1d4a5c" };
+
+  // ---------- people ----------
+  const CAST = {
+    nora: { skin: "#8d5524", hair: "#1b1b1b", style: "puff", top: "#ffc23c", bottom: "#2f4858", s: 0.78 },
+    theo: { skin: "#5a3825", hair: "#141414", style: "short", top: "#3aa76d", bottom: "#33415c", glasses: 1, s: 0.8 },
+    grandpa: { skin: "#d39b6a", hair: "#d8d8d8", style: "gray", top: "#3c7ec4", bottom: "#4a4a4a", beard: "#e6e6e6", s: 1 },
+    okafor: { skin: "#4a2c1a", hair: "#e85a43", style: "wrap", top: "#7b4fa0", bottom: "#3b2d4f", glasses: 1, s: 0.95 },
+    ranger: { skin: "#a0663b", hair: "#2a1a10", style: "ranger", top: "#8a7a4a", bottom: "#5d5230", s: 1 },
+    ruth: { skin: "#f1c7a5", hair: "#cfd3d6", style: "braidlong", top: "#3f7d4c", bottom: "#3f7d4c", coat: 1, s: 0.98 },
+    maya: { skin: "#c68642", hair: "#2b1a0f", style: "ponytail", top: "#e85a43", bottom: "#36455e", s: 0.78 },
+    lena: { skin: "#f6d3b5", hair: "#e8c15a", style: "braids", top: "#9b8fd6", bottom: "#4b5563", scarf: "#7cc6f2", s: 0.78 },
+    jordan: { skin: "#7a4a2a", hair: "#121212", style: "short", top: "#ff9f43", bottom: "#2d3a55", s: 0.8 },
+    patel: { skin: "#a86b3c", hair: "#1c1410", style: "bun", top: "#2f9e8f", bottom: "#3d3d5c", s: 0.97 },
+    brooks: { skin: "#d9a37a", hair: "#5a3b22", style: "beanie", hat: "#1f2f5c", top: "#6b7f99", bottom: "#56677f", shoes: "#151515", boots: 1, s: 1.02 },
+    hale: { skin: "#f0c9a8", hair: "#b9b9b9", style: "curls", top: "#5b3a7a", bottom: "#3a2a4a", glasses: "#d6332a", s: 1 },
+    ortiz: { skin: "#b07a4f", hair: "#1f1a17", style: "guard", top: "#2c3e66", bottom: "#22304f", s: 1.02, keys: 1 },
+    kai: { skin: "#e0b48a", hair: "#2a2522", style: "short", top: "#4c9a8f", bottom: "#33333d", phones: 1, s: 0.92 },
+    pemberton: { skin: "#f3d2b8", hair: "#8a4a2a", style: "furhat", top: "#b03a5b", bottom: "#5a2335", pearls: 1, coat: 1, s: 0.97 }
+  };
+  function person(name, x, y, o = {}) {
+    const p = { shoes: "#3a2a22", ...CAST[name], ...o };
+    const s = p.s, sk = p.skin, hr = p.hair;
+    const aL = p.armL || [-30, 52], aR = p.armR || [30, 52];
+    let out = "";
+    // back hair
+    if (p.style === "ponytail" && !p.back) out += E(26, -184, 9, 18, hr, 'transform="rotate(-20 26 -184)"');
+    if (p.style === "braids") out += R(-29, -182, 9, 40, hr, 'rx="4"') + R(20, -182, 9, 40, hr, 'rx="4"');
+    if (p.style === "bun") out += C(0, -205, 11, hr);
+    // legs + shoes
+    if (p.sit) {
+      out += R(-18, -84, 36, 16, p.bottom, 'rx="7"') + R(-18, -78, 13, 50, p.bottom, 'rx="6" transform="translate(30 0)"') + R(-4, -78, 13, 50, p.bottom, 'rx="6" transform="translate(30 0)"');
+      out += E(22, -28, 12, 6, p.shoes) + E(36, -28, 12, 6, p.shoes);
+    } else {
+      out += R(-16, -82, 13, 80, p.bottom, 'rx="6"') + R(3, -82, 13, 80, p.bottom, 'rx="6"');
+      if (p.boots) out += R(-18, -30, 16, 30, p.shoes, 'rx="4"') + R(2, -30, 16, 30, p.shoes, 'rx="4"');
+      out += E(-10, -2, 12, 6, p.shoes) + E(10, -2, 12, 6, p.shoes);
+    }
+    // torso (coat goes longer)
+    out += p.coat ? P("M-24 -150 Q-30 -60 -32 -40 L32 -40 Q30 -60 24 -150 Q0 -160 -24 -150Z", p.top) : R(-24, -152, 48, 76, p.top, 'rx="14"');
+    if (p.keys) out += C(18, -84, 6, "none", 'stroke="#d9b13a" stroke-width="3"');
+    // arms
+    const arm = (sx, d) => L(sx, -140, sx + d[0], -140 + d[1], p.top, 11) + C(sx + d[0], -140 + d[1], 6.5, sk);
+    out += arm(-20, aL) + arm(20, aR);
+    // neck + head
+    out += R(-6, -164, 12, 14, sk) + C(0, -180, 22, p.back ? hr : sk);
+    if (p.scarf) out += R(-20, -160, 40, 12, p.scarf, 'rx="6"') + R(8, -156, 10, 30, p.scarf, 'rx="5"');
+    if (p.pearls) for (let i = -3; i <= 3; i++) out += C(i * 5, -154 + Math.abs(i) * -1.5, 2.4, "#fff");
+    if (p.phones) out += P("M-18 -160 Q0 -146 18 -160", "none", 'stroke="#222" stroke-width="5"') + C(-18, -160, 6, "#222") + C(18, -160, 6, "#222");
+    // face
+    if (!p.back) {
+      const lk = p.look || 0;
+      out += C(-7 + lk * 3, -181, 2.8, K.ink) + C(7 + lk * 3, -181, 2.8, K.ink);
+      out += C(-12, -172, 3.5, "#e9806a", 'opacity=".35"') + C(12, -172, 3.5, "#e9806a", 'opacity=".35"');
+      const m = p.mouth || "smile";
+      out += m === "o" ? E(lk * 3, -168, 3.2, 4, K.ink) : m === "flat" ? L(-5 + lk * 3, -168, 5 + lk * 3, -168, K.ink, 2.2) : P(`M${-6 + lk * 3} -170 Q${lk * 3} -164 ${6 + lk * 3} -170`, "none", `stroke="${K.ink}" stroke-width="2.2" stroke-linecap="round"`);
+      if (p.glasses) { const gc = p.glasses === 1 ? K.ink : p.glasses; out += C(-8 + lk * 3, -181, 6.5, "none", `stroke="${gc}" stroke-width="2"`) + C(8 + lk * 3, -181, 6.5, "none", `stroke="${gc}" stroke-width="2"`) + L(-1.5 + lk * 3, -181, 1.5 + lk * 3, -181, gc, 2); }
+      if (p.beard) out += P("M-19 -178 Q-20 -152 0 -150 Q20 -152 19 -178 Q12 -166 0 -166 Q-12 -166 -19 -178Z", p.beard);
+    }
+    // front hair / hats
+    const cap = P("M-22 -180 Q-23 -204 0 -204 Q23 -204 22 -180 Q15 -194 0 -194 Q-15 -194 -22 -180Z", hr);
+    if (p.back) { if (p.style === "puff") out += C(0, -208, 16, hr); if (p.style === "ponytail") out += E(0, -158, 8, 16, hr); }
+    else if (p.style === "puff") out += C(0, -210, 17, hr) + cap;
+    else if (["short", "ponytail", "braids", "bun"].includes(p.style)) out += cap;
+    else if (p.style === "gray") out += P("M-22 -182 Q-24 -200 0 -202 Q24 -200 22 -182 Q16 -192 0 -191 Q-16 -192 -22 -182Z", hr) + E(-21, -180, 5, 9, hr) + E(21, -180, 5, 9, hr);
+    else if (p.style === "curls") { for (let i = -3; i <= 3; i++) out += C(i * 7.5, -200 + Math.abs(i) * 3, 8, hr); out += C(-21, -184, 7, hr) + C(21, -184, 7, hr); }
+    else if (p.style === "wrap") out += P("M-23 -182 Q-26 -226 0 -228 Q26 -226 23 -182 Q12 -194 0 -194 Q-12 -194 -23 -182Z", hr) + P("M-6 -226 Q8 -240 16 -224", "none", `stroke="${hr}" stroke-width="7" stroke-linecap="round"`);
+    else if (p.style === "braidlong") { out += cap; for (let i = 0; i < 6; i++) out += E(17 + i * 1.5, -166 + i * 11, 6, 7, hr); }
+    else if (p.style === "beanie") out += P("M-23 -184 Q-22 -214 0 -214 Q22 -214 23 -184Z", p.hat) + R(-24, -190, 48, 9, p.hat, 'rx="4" stroke="#2c3e77" stroke-width="1.5"') + C(0, -216, 5, p.hat);
+    else if (p.style === "ranger") out += cap + E(0, -197, 34, 6, "#7a6a3a") + P("M-16 -197 Q-14 -220 0 -222 Q14 -220 16 -197Z", "#8f7f4a");
+    else if (p.style === "guard") out += cap + P("M-20 -196 Q-18 -214 0 -214 Q18 -214 20 -196Z", "#1b2a4a") + E(8, -195, 20, 4, "#11203a");
+    else if (p.style === "furhat") out += E(-20, -180, 5, 10, hr) + P("M-24 -190 Q-26 -222 0 -224 Q26 -222 24 -190Z", "#e8dccb") + E(0, -191, 26, 6, "#d8ccb8");
+    if (p.hold) out += p.hold;
+    return G(`translate(${x} ${y}) scale(${p.flip ? -s : s} ${s})`, out);
+  }
+
+  // ---------- scenery ----------
+  const sky = (a, b, h = 450) => `<defs><linearGradient id="sk${a.slice(1)}${b.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` + R(0, 0, 800, h, `url(#sk${a.slice(1)}${b.slice(1)})`);
+  function stars(n, seed, maxY = 220) { const r = rng(seed); let s = ""; for (let i = 0; i < n; i++) s += C(Math.round(r() * 800), Math.round(r() * maxY), (r() * 1.6 + 0.6).toFixed(1), "#fff", `opacity="${(r() * 0.6 + 0.3).toFixed(2)}"`); return s; }
+  const sea = (y, f = K.sea, f2 = "#0b4d53") => R(0, y, 800, 450 - y, f) + P(Array.from({ length: 9 }, (_, i) => `M${i * 100 - 20} ${y + 24} q25 -10 50 0 t50 0`).join(" "), "none", `stroke="${f2}" stroke-width="3" opacity=".6"`) + P(Array.from({ length: 8 }, (_, i) => `M${i * 110 + 30} ${y + 60} q25 -10 50 0`).join(" "), "none", `stroke="${f2}" stroke-width="3" opacity=".5"`);
+  const fog = (y, o = 0.55, f = "#e9f1f0") => E(140, y, 260, 34, f, `opacity="${o}"`) + E(560, y + 14, 320, 40, f, `opacity="${o}"`) + E(380, y - 26, 220, 26, f, `opacity="${o * 0.8}"`);
+  function lighthouse(x, y, s = 1, lit = 0) {
+    let o = P("M-26 0 L-16 -170 L16 -170 L26 0Z", K.white) + P("M-23.5 -40 L-21 -70 L21 -70 L23.5 -40Z", K.coral) + P("M-19 -110 L-17.5 -135 L17.5 -135 L19 -110Z", K.coral);
+    o += R(-12, -26, 24, 26, "#3a4a52", 'rx="10"') + R(-24, -176, 48, 8, "#2f3d44", 'rx="2"') + R(-13, -204, 26, 28, lit ? "#fff3b0" : "#3b5560", 'rx="3"');
+    o += L(-13, -190, 13, -190, "#2f3d44", 2) + P("M-17 -204 L0 -226 L17 -204Z", "#2f3d44") + C(0, -229, 4, "#2f3d44");
+    return G(`translate(${x} ${y}) scale(${s})`, o);
+  }
+  const cliff = (pts, f = "#2e4a3d") => P(pts, f);
+  const cottage = (x, y, s = 1, f = "#3c7ec4") => G(`translate(${x} ${y}) scale(${s})`, R(-30, -36, 60, 36, f) + P("M-36 -34 L0 -62 L36 -34Z", "#8b3a2e") + R(-20, -26, 12, 12, "#ffe9a3") + R(6, -24, 12, 24, "#24323a"));
+  const boat = (x, y, s = 1, f = "#3f8f5a") => G(`translate(${x} ${y}) scale(${s})`, P("M-110 -30 L110 -30 L84 8 L-88 8Z", f) + R(-110, -36, 220, 8, "#2d6b42", 'rx="3"') + R(88, -60, 22, 30, "#555", 'rx="4"'));
+  function shelf(x, y, w, h, seed) {
+    const r = rng(seed), cols = ["#e85a43", "#3c7ec4", "#ffc23c", "#3aa76d", "#7b4fa0", "#d98a3d", "#2f9e8f", "#b03a5b"];
+    let o = R(x, y, w, h, K.woodD, 'rx="4"'); const rows = Math.floor(h / 70);
+    for (let j = 0; j < rows; j++) { const yy = y + 10 + j * 70; o += R(x + 6, yy + 56, w - 12, 6, K.wood); let xx = x + 10; while (xx < x + w - 22) { const bw = 9 + Math.round(r() * 10), bh = 36 + Math.round(r() * 18); o += R(xx, yy + 56 - bh, bw, bh, cols[Math.floor(r() * cols.length)], 'rx="2"'); xx += bw + 2; } }
+    return o;
+  }
+  const owl = (x, y, s = 1, eyes = 1) => G(`translate(${x} ${y}) scale(${s})`, E(0, 0, 26, 32, "#d9b48a") + P("M-22 -14 Q0 -38 22 -14 Q22 14 0 18 Q-22 14 -22 -14Z", "#fbf4ea") + (eyes ? C(-9, -6, 6, K.ink) + C(9, -6, 6, K.ink) + C(-7, -8, 2, "#fff") + C(11, -8, 2, "#fff") : P("M-14 -6 q5 4 10 0 M4 -6 q5 4 10 0", "none", `stroke="${K.ink}" stroke-width="2.5"`)) + P("M-3 2 L0 9 L3 2Z", "#c98a3a") + E(-14, 30, 6, 3, "#c98a3a") + E(14, 30, 6, 3, "#c98a3a"));
+  const tinBox = (x, y, s = 1, dials = "    ") => G(`translate(${x} ${y}) scale(${s})`, R(-60, -40, 120, 80, "#3c7ec4", 'rx="8"') + R(-60, -48, 120, 16, "#2f66a3", 'rx="6"') + C(-40, 18, 7, "#a0522d", 'opacity=".5"') + C(44, -12, 5, "#a0522d", 'opacity=".5"') + R(-46, -18, 92, 34, "#d7dde3", 'rx="5"') + [...dials].map((ch, i) => R(-40 + i * 21, -13, 17, 24, "#fff", 'rx="3" stroke="#556" stroke-width="1.5"') + T(-31.5 + i * 21, 6, ch === " " ? "?" : ch, 17, ch === " " ? "#9aa" : K.ink)).join(""));
+  const trophy = (x, y, s = 1) => G(`translate(${x} ${y}) scale(${s})`, R(-22, -10, 44, 12, K.woodD, 'rx="2"') + R(-6, -30, 12, 22, "#d9a520") + P("M-24 -76 L24 -76 Q22 -34 0 -30 Q-22 -34 -24 -76Z", "#ffc23c") + P("M-24 -70 q-16 4 -10 20 q4 6 12 6 M24 -70 q16 4 10 20 q-4 6 -12 6", "none", 'stroke="#ffc23c" stroke-width="5"') + R(-12, -66, 6, 26, "#fff", 'opacity=".45" rx="3"'));
+  const hamster = (x, y, s = 1) => G(`translate(${x} ${y}) scale(${s})`, E(0, 0, 30, 22, "#c98a4e") + E(4, 6, 18, 12, "#f3dcc0") + C(-12, -18, 8, "#c98a4e") + C(14, -18, 8, "#c98a4e") + C(-12, -18, 4, "#f0a7a0") + C(14, -18, 4, "#f0a7a0") + C(-7, -4, 3.5, K.ink) + C(9, -4, 3.5, K.ink) + E(1, 4, 3, 2.4, "#e07a8a") + L(-4, 6, -26, 2, "#6b4a2a", 1.2) + L(6, 6, 28, 2, "#6b4a2a", 1.2) + E(-18, 18, 7, 4, "#f3dcc0") + E(20, 18, 7, 4, "#f3dcc0"));
+  const footprint = (x, y, s = 1, rot = 0, f = "#7a5230", zig = 1) => G(`translate(${x} ${y}) rotate(${rot}) scale(${s})`, P("M-16 -40 Q-20 -10 -14 10 Q-10 40 0 42 Q12 40 14 10 Q20 -10 14 -40 Q0 -52 -16 -40Z", f, 'opacity=".85"') + (zig ? P("M-12 -30 l6 6 l6 -6 l6 6 l6 -6 M-12 -14 l6 6 l6 -6 l6 6 l6 -6 M-10 2 l5 5 l5 -5 l5 5 l5 -5 M-10 22 l5 5 l5 -5 l5 5 l5 -5", "none", 'stroke="#3b2513" stroke-width="2.5" opacity=".8"') : ""));
+  const magnifier = (x, y, s = 1, rot = 0) => G(`translate(${x} ${y}) rotate(${rot}) scale(${s})`, C(0, 0, 34, "#e8f6ff", 'opacity=".45" stroke="#2f3d44" stroke-width="7"') + L(24, 24, 64, 64, K.woodD, 12));
+  function grandClock(x, y, s = 1, h = 3, m = 17, open = 0) {
+    const ha = (h % 12 + m / 60) * 30, ma = m * 6;
+    let o = R(-50, -320, 100, 320, "#5a3418", 'rx="6"') + P("M-58 -320 Q0 -370 58 -320Z", "#4a2a12") + C(0, -262, 38, "#f4e7c4", 'stroke="#c9a03a" stroke-width="5"');
+    for (let i = 0; i < 12; i++) o += L(0, -292, 0, -296, "#5a3418", 2.5, `transform="rotate(${i * 30} 0 -262)"`);
+    o += L(0, -262, 0, -284, "#c9a03a", 5, `transform="rotate(${ha} 0 -262)"`) + L(0, -262, 0, -292, "#c9a03a", 3.5, `transform="rotate(${ma} 0 -262)"`) + C(0, -262, 4, "#c9a03a");
+    o += P("M-44 -150 q14 -20 28 0 t28 0 t28 0", "none", 'stroke="#8a5a2a" stroke-width="4"') + P("M-40 -40 q10 -14 20 0 t20 0 t20 0 t20 0", "none", 'stroke="#8a5a2a" stroke-width="4"');
+    if (open) o += R(-34, -210, 68, 150, "#2a1608") + L(0, -210, 0, -110, "#c9a03a", 3) + C(0, -100, 14, "#d9b13a") + R(-14, -180, 28, 20, "#fff", 'transform="rotate(-6 0 -170)"') + P("M34 -210 L70 -200 L70 -70 L34 -60Z", "#6e4220");
+    else o += R(-34, -210, 68, 150, "#4a2a12", 'rx="4" stroke="#8a5a2a" stroke-width="3"') + C(0, -100, 14, "#a07a28", 'opacity=".6"');
+    return G(`translate(${x} ${y}) scale(${s})`, o);
+  }
+  const compass = (x, y, r = 30, fake = 0) => G(`translate(${x} ${y})`, C(0, 0, r, fake ? "#cfd6dc" : "#d9dee3", `stroke="${fake ? "#a9b2ba" : "#8b96a0"}" stroke-width="${r * 0.18}"`) + P(`M0 ${-r * 0.7} L${r * 0.16} 0 L0 ${r * 0.7} L${-r * 0.16} 0Z`, K.coral) + P(`M0 ${r * 0.7} L${r * 0.16} 0 L${-r * 0.16} 0Z`, "#33424a") + C(0, 0, r * 0.08, "#33424a") + R(-r * 0.12, -r * 1.28, r * 0.24, r * 0.3, "#9aa5ae", 'rx="2"'));
+  const glassCase = (x, y, w, h, inner = "") => G(`translate(${x} ${y})`, R(-w / 2 - 14, 0, w + 28, 90, "#9a8f80") + R(-w / 2 - 20, -6, w + 40, 10, "#b5aa9a", 'rx="3"') + inner + R(-w / 2, -h, w, h, "#d8f2f4", 'opacity=".28" stroke="#e8fbfc" stroke-width="3"') + L(-w / 2 + 12, -h + 14, -w / 2 + 30, -h + 50, "#fff", 4, 'opacity=".7"'));
+  const bench = (x, y, s = 1) => G(`translate(${x} ${y}) scale(${s})`, R(-90, -50, 180, 12, K.wood, 'rx="3"') + R(-90, -90, 180, 10, K.wood, 'rx="3"') + R(-90, -74, 180, 10, K.wood, 'rx="3"') + R(-80, -40, 10, 40, K.woodD) + R(70, -40, 10, 40, K.woodD) + R(-80, -94, 8, 46, K.woodD) + R(72, -94, 8, 46, K.woodD));
+  const rain = (seed, n = 60, col = "#cfe6f5") => { const r = rng(seed); let o = ""; for (let i = 0; i < n; i++) { const x = r() * 820, y = r() * 450; o += L(x, y, x - 8, y + 22, col, 2, 'opacity=".55"'); } return o; };
+  const notebook = (x, y, s = 1, rot = 0) => G(`translate(${x} ${y}) rotate(${rot}) scale(${s})`, R(-16, -20, 32, 40, "#fff", 'rx="3" stroke="#556" stroke-width="1.5"') + L(-10, -10, 10, -10, "#9ab", 1.5) + L(-10, -2, 10, -2, "#9ab", 1.5) + L(-10, 6, 6, 6, "#9ab", 1.5) + R(-16, -22, 32, 5, K.coral, 'rx="2"'));
+  const flashlight = (x, y, rot = 0, beam = 0) => G(`translate(${x} ${y}) rotate(${rot})`, (beam ? P("M0 -6 L180 -60 L180 60 L0 6Z", "#fff6c2", 'opacity=".35"') : "") + R(-30, -7, 30, 14, "#4a5a64", 'rx="4"') + R(-4, -10, 8, 20, "#6a7a84", 'rx="2"'));
+  const sfx = (x, y, s, size = 42, f = "#fff", rot = -8) => T(x, y, s, size, f, `transform="rotate(${rot} ${x} ${y})" stroke="${K.ink}" stroke-width="5" paint-order="stroke" letter-spacing="2"`);
+  const dotsDashes = (x, y, pat, col = "#fff3b0", sz = 7) => { let o = "", xx = x; for (const ch of pat) { if (ch === ".") { o += C(xx, y, sz * 0.6, col); xx += sz * 2.2; } else if (ch === "-") { o += R(xx - sz * 0.6, y - sz * 0.6, sz * 2.4, sz * 1.2, col, `rx="${sz * 0.6}"`); xx += sz * 3.6; } else xx += sz * 2.4; } return o; };
+  const svg = (inner, label, h = 450) => `<svg viewBox="0 0 800 ${h}" role="img" aria-label="${label.replace(/"/g, "&quot;")}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+  // ---------- reusable rooms ----------
+  const classroom = () => R(0, 0, 800, 450, "#f6efe2") + R(0, 330, 800, 120, "#d7c7a8") + L(0, 330, 800, 330, "#b9a784", 3) + R(60, 60, 260, 130, "#2f5d50", 'rx="6" stroke="#8a6a3a" stroke-width="8"') + T(190, 120, "Room 12", 34, "#e9f3ee", 'font-family="cursive"') + T(190, 160, "Spelling Bee!", 22, "#e9f3ee");
+  const museumRoom = (dark = 1) => R(0, 0, 800, 450, dark ? "#1e2a3a" : "#e9e1d0") + R(0, 330, 800, 120, dark ? "#2c3442" : "#cbbfa8") + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => L(i * 110 - 20, 330, i * 110 + 40, 450, dark ? "#384254" : "#b9ad96", 2)).join("") + R(40, 40, 18, 290, dark ? "#2a3648" : "#d8ceb9") + R(742, 40, 18, 290, dark ? "#2a3648" : "#d8ceb9");
+
+  // ---------- the pictures ----------
+  const P1 = {
+    w1d1: [
+      { at: 11, cap: "Grandpa and Nora drift in the fog and listen for the foghorn.", eye: "Which side of the boat is the foghorn on?",
+        draw: () => sky("#cdd9da", "#e8eeee") + sea(300, "#7fa2a4", "#6b8f91") + G("translate(0 0)", T(90, 150, "OOOO", 34, "#5b706e", 'opacity=".55" transform="rotate(-6 90 150)"') + P("M150 160 q10 -20 0 -40 M168 168 q16 -28 0 -56 M186 176 q22 -36 0 -72", "none", 'stroke="#5b706e" stroke-width="4" opacity=".5"')) + boat(470, 330, 1.2) + person("grandpa", 410, 300, { armR: [40, 30], look: -1, mouth: "flat" }) + person("nora", 520, 300, { look: -1, armL: [-24, -38], mouth: "o" }) + fog(240, 0.75) + fog(380, 0.6) + E(700, 230, 160, 70, "#f4f8f8", 'opacity=".7"') },
+      { at: 16, cap: "Three quick flashes. Three long ones. Three quick ones again.", eye: "Count the flashes in the sky. What pattern do you see?",
+        draw: () => R(0, 0, 800, 450, "#152634") + R(120, 30, 560, 360, "#0f2a3a") + stars(50, 3, 200).replace(/cx="(\d+)"/g, (m, x) => `cx="${120 + (+x * 0.7)}"`) + sea(270, "#123c48", "#0d2f38") + fog(250, 0.35, "#c6d4da") + cliff("M450 280 Q520 200 600 200 Q660 210 690 280Z", "#0e2229") + lighthouse(590, 205, 0.62) + C(590, 74, 14, "#fff7c0", 'opacity=".9"') + C(590, 74, 34, "#fff7c0", 'opacity=".25"') + dotsDashes(470, 140, "... --- ...") + R(120, 30, 560, 360, "none", 'stroke="#5a3a20" stroke-width="18"') + L(400, 30, 400, 390, "#5a3a20", 10) + L(120, 210, 680, 210, "#5a3a20", 10) + R(100, 380, 600, 30, "#6e4726") + person("nora", 300, 450, { back: 1, armL: [-24, -40], armR: [26, -40] }) }
+    ],
+    w1d2: [
+      { at: 14, cap: "Taped under the oldest chair: a small envelope with new tape.", eye: "Which chair is the oldest? How can you tell?",
+        draw: () => R(0, 0, 800, 450, "#f3e6cf") + R(0, 340, 800, 110, "#b98d5c") + shelf(20, 40, 230, 300, 7) + shelf(560, 40, 220, 300, 9) + R(300, 40, 200, 220, "#cfe3ea", 'stroke="#8a6a3a" stroke-width="10"') + L(400, 40, 400, 260, "#8a6a3a", 6) + E(380, 360, 90, 10, "#8f6a40", 'opacity=".4"') + G("translate(380 360)", R(-50, -60, 100, 12, K.woodD, 'rx="5"') + R(-46, -150, 10, 100, K.woodD) + R(36, -150, 10, 100, K.woodD) + R(-46, -150, 92, 14, K.wood, 'rx="4"') + R(-46, -122, 92, 10, K.wood) + L(-44, -50, -44, -8, K.woodD, 8) + L(44, -50, 44, -8, K.woodD, 8) + P("M-80 -6 Q0 12 80 -6", "none", `stroke="${K.woodD}" stroke-width="9"`) + R(-14, -48, 28, 18, "#fff", 'stroke="#c2b28a" stroke-width="2"') + R(-20, -50, 10, 22, "#fffbe0", 'opacity=".8"')) + person("nora", 250, 448, { look: 1, armR: [48, -2], mouth: "o" }) + person("theo", 520, 448, { look: -1, armL: [-20, -50] }) },
+      { at: 17, cap: "An old photo of a girl named Ruth, and a card full of strange letters.", eye: "What is the girl in the photo holding?",
+        draw: () => R(0, 0, 800, 360, "#c89a64") + [...Array(9)].map((_, i) => L(0, 20 + i * 40, 800, 20 + i * 40, "#b6884f", 3)).join("") + G("translate(250 180) rotate(-6)", R(-140, -130, 280, 260, "#fbf7ee") + R(-120, -110, 240, 190, "#8e8e8e") + cliff("M-120 40 L120 40 L120 80 L-120 80Z", "#6e6e6e") + lighthouse(60, 40, 0.55).replace(/#e85a43/g, "#5a5a5a").replace(/#fffdf7/g, "#d0d0d0") + person("nora", -40, 78, { skin: "#bdbdbd", hair: "#4a4a4a", top: "#7a7a7a", bottom: "#555", style: "ponytail", s: 0.5, armL: [-6, -44], armR: [6, -44], hold: C(-6, -186, 7, "#333") + C(6, -186, 7, "#333") }) + T(0, 110, "Ruth, 1974", 22, "#555", 'font-family="cursive" font-weight="400"')) + G("translate(570 190) rotate(4)", R(-170, -60, 340, 120, "#fff", 'stroke="#d8d0c0" stroke-width="2"') + T(0, -8, "WKH NHB LV", 34, K.ink, 'font-family="monospace" letter-spacing="3"') + T(0, 36, "ZLWK WKH RZOV", 34, K.ink, 'font-family="monospace" letter-spacing="3"')), h: 360 }
+    ],
+    w1d3: [
+      { at: 12, cap: "Nora's napkin: every letter moves back three places.", eye: "Use the napkin. What does the letter D become?",
+        draw: () => R(0, 0, 800, 300, "#f7f1e6") + [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((ch, i) => T(40 + i * 28.5, 110, ch, 24, K.ink) + T(40 + i * 28.5, 190, "XYZABCDEFGHIJKLMNOPQRSTUVW"[i], 24, K.coral)).join("") + T(400, 60, "CODE LETTER  (on the card)", 22, "#5b706e") + T(400, 240, "REAL LETTER  (3 back)", 22, K.coral) + [3, 10, 22].map((i) => L(40 + i * 28.5, 120, 40 + i * 28.5, 166, "#5b706e", 2.5) + P(`M${34 + i * 28.5} 160 L${40 + i * 28.5} 170 L${46 + i * 28.5} 160`, "none", 'stroke="#5b706e" stroke-width="2.5"')).join(""), h: 300 },
+      { at: 22, cap: "Over the warm stove, a secret word slowly appears.", eye: "What was the invisible ink made from?",
+        draw: () => R(0, 0, 800, 450, "#f4e3c6") + R(0, 330, 800, 120, "#c99a66") + R(500, 60, 220, 150, "#bfe0ea", 'stroke="#8a6a3a" stroke-width="10"') + R(250, 230, 220, 100, "#e8e3dc", 'rx="6"') + C(310, 236, 26, "#3a3a3a") + C(410, 236, 26, "#3a3a3a") + E(310, 232, 22, 6, "#ff7b39", 'opacity=".8"') + R(250, 250, 220, 80, "#d6cfc6", 'rx="4"') + P("M300 225 q-10 -20 4 -36 M318 225 q10 -22 -4 -40", "none", 'stroke="#ffb38a" stroke-width="3" opacity=".7"') + person("grandpa", 360, 448, { armL: [-10, -78], armR: [10, -78], look: 0, mouth: "o" }) + G("translate(360 200) rotate(-3)", R(-70, -30, 140, 60, "#fff", 'stroke="#ccc" stroke-width="2"') + T(0, 10, "MIDNIGHT", 26, "#8a5a2a", 'opacity=".75"')) + person("nora", 150, 448, { look: 1, mouth: "o", armR: [30, -20] }) + person("theo", 600, 448, { look: -1, mouth: "o", armL: [-30, -30] }) }
+    ],
+    w1d4: [
+      { at: 15, cap: "Behind the owls' nest: a small blue tin box with a lock.", eye: "Find the footprints in the dust. Where do they lead?",
+        draw: () => R(0, 0, 800, 450, "#5d6f78") + R(0, 0, 800, 120, "#7fa8b8") + [0, 1, 2, 3].map((i) => R(i * 200 + 10, 10, 180, 100, "#a9d2df", 'opacity=".6"')).join("") + R(0, 330, 800, 120, "#8b8f8a") + R(80, 200, 300, 16, K.wood) + owl(170, 160, 1.1) + owl(260, 166, 0.95, 0) + E(215, 196, 70, 12, "#8a6a40") + tinBox(340, 168, 0.75) + [0, 1, 2, 3, 4].map((i) => footprint(540 - i * 70, 420 - i * 12, 0.45, -80, "#5d6058", 0)).join("") + C(300, 380, 5, "#777") + C(330, 400, 4, "#777") + C(240, 390, 5, "#777") + person("nora", 420, 448, { look: -1, armL: [-60, -20], mouth: "o" }) + person("theo", 560, 448, { look: -1 }) + person("ranger", 690, 448, { look: -1, armR: [26, 0] }) },
+      { at: 19, cap: "BANG! The door slams. Slow footsteps climb the stairs.", eye: "Who do you think is climbing the stairs?",
+        draw: () => R(0, 0, 800, 450, "#1f2a30") + [...Array(9)].map((_, i) => G(`translate(400 ${420 - i * 46}) rotate(${i * 38})`, P("M0 0 L230 -20 L230 20Z", i % 2 ? "#4a5a62" : "#56676f"))).join("") + C(400, 240, 26, "#2b3940") + E(470, 330, 90, 26, "#0d1418", 'opacity=".7"') + P("M430 300 q14 -60 40 -70 q26 10 30 70Z", "#0d1418", 'opacity=".85"') + C(470, 214, 18, "#0d1418", 'opacity=".85"') + sfx(140, 110, "BANG!", 64, "#ffc23c") + sfx(640, 300, "step", 30, "#e8f4f2", 6) + sfx(680, 350, "step", 30, "#e8f4f2", 10) + sfx(600, 400, "step", 30, "#e8f4f2", -4) + owl(110, 360, 0.9) }
+    ],
+    w1d5: [
+      { at: 5, cap: "A figure in a long green coat hurries away into the fog.", eye: "What two details can you spot about the mystery person?",
+        draw: () => sky("#b8cbcf", "#e3ecec") + sea(240, "#6f9396", "#5f8386") + cliff("M0 450 L0 230 Q200 220 330 260 Q520 300 800 320 L800 450Z", "#4b6b4f") + P("M200 450 Q320 360 470 330 Q600 300 720 300", "none", 'stroke="#c8b48a" stroke-width="26" stroke-linecap="round"') + person("ruth", 640, 300, { back: 1, s: 0.55, armL: [-20, 40], armR: [20, 40] }) + fog(290, 0.5) + E(720, 300, 120, 50, "#eef3f3", 'opacity=".55"') + lighthouse(110, 300, 0.9) + person("nora", 230, 448, { look: 1, armR: [56, -30], mouth: "o" }) + person("theo", 330, 448, { look: 1, mouth: "o" }) + G("translate(290 420) rotate(12)", R(-26, -20, 52, 40, "#fffaf0", 'stroke="#ccc"') + P("M-12 6 q6 -16 12 0 q6 -16 12 0", "none", 'stroke="#6a5a4a" stroke-width="2"')) },
+      { at: 22, cap: "At midnight, Grandpa answers with his flashlight, and the lighthouse flashes back.", eye: "Morse code uses dots and dashes. Can you find both in the sky?",
+        draw: () => sky("#0b1d2a", "#18394a") + stars(70, 11, 260) + C(680, 70, 26, "#f3f0d8") + sea(280, "#0f3440", "#0b2a33") + cliff("M520 290 Q600 230 700 230 Q760 240 800 300Z", "#0b1a20") + lighthouse(660, 235, 0.65) + C(660, 103, 16, "#fff7c0") + C(660, 103, 40, "#fff7c0", 'opacity=".2"') + dotsDashes(420, 150, "-... . -. -.-. ....", "#fff3b0", 6) + R(0, 340, 800, 110, "#3d2a1a") + R(0, 330, 800, 14, "#5a3d24") + flashlight(330, 220, -22, 1) + person("grandpa", 300, 440, { armR: [36, -52], look: 1 }) + person("nora", 180, 440, { look: 1, mouth: "o" }) + person("theo", 450, 440, { look: 1 }) + R(140, 390, 120, 40, "#b03a5b", 'rx="10" opacity=".9"') }
+    ],
+    w1d6: [
+      { at: 5, cap: "Someone is already sitting on the old bench, drawing the lighthouse.", eye: "Look at her braid and her coat. Have you seen them before?",
+        draw: () => sky("#9fd3e6", "#e4f4f6") + C(120, 80, 36, "#ffe27a") + sea(250) + cliff("M0 450 L0 280 Q260 250 520 270 Q700 285 800 300 L800 450Z", "#5d8f4f") + lighthouse(690, 250, 0.7) + bench(400, 400, 1.1) + person("ruth", 380, 400, { sit: 1, armR: [26, 22], armL: [-6, 34], look: 1, hold: R(26, -112, 34, 24, "#fff", 'stroke="#ccc"') }) + person("grandpa", 130, 448, { look: 1, mouth: "flat" }) + person("nora", 220, 448, { look: 1, mouth: "o" }) + person("theo", 590, 448, { look: -1 }) },
+      { at: 21, cap: "Four letters. A promise between two best friends.", eye: "Look back at Wednesday's chapter. What did SOS mean to Ruth and Leo?",
+        draw: () => R(0, 0, 800, 320, "#efe3cc") + tinBox(270, 170, 1.7) + G("translate(600 160) rotate(5)", R(-120, -110, 240, 220, "#fffaf0", 'stroke="#d8ccb4" stroke-width="2"') + [-45, 45].map((x) => G(`translate(${x} 0) scale(1.4)`, E(0, 0, 26, 32, "none", 'stroke="#555" stroke-width="2"') + P("M-22 -14 Q0 -38 22 -14", "none", 'stroke="#555" stroke-width="2"') + C(-9, -6, 6, "none", 'stroke="#555" stroke-width="2"') + C(9, -6, 6, "none", 'stroke="#555" stroke-width="2"') + P("M-3 2 L0 9 L3 2", "none", 'stroke="#555" stroke-width="2"'))).join("") + T(70, 92, "R.A.", 22, "#555", 'font-family="cursive" font-weight="400"')), h: 320 }
+    ],
+    w1d7: [
+      { at: 18, cap: "Two halves of a wooden owl, together again after fifty years.", eye: "What three things were inside the tin box?",
+        draw: () => R(0, 0, 800, 330, "#e7d2b0") + G("translate(250 200)", R(-120, -40, 240, 110, "#3c7ec4", 'rx="8"') + P("M-120 -40 L-100 -150 L100 -150 L120 -40Z", "#2f66a3") + R(-100, -30, 200, 80, "#1f4c7a", 'rx="6"') + G("translate(-40 10) rotate(-8)", R(-40, -26, 80, 52, "#f6ecd0", 'stroke="#d6c49c"') + T(0, 6, "To Leo", 18, "#6a5030", 'font-family="cursive" font-weight="400"'))) + G("translate(560 170)", P("M-4 -70 Q-56 -70 -56 0 Q-56 60 -4 60Z", "#b07a45") + P("M4 -70 Q56 -70 56 0 Q56 60 4 60Z", "#c48a52") + C(-24, -20, 10, "#f2e1c1") + C(24, -20, 10, "#f2e1c1") + C(-24, -20, 4, K.ink) + C(24, -20, 4, K.ink) + P("M-4 -4 L0 8 L4 -4Z", "#7a4a20") + P("M-56 -60 L-40 -88 L-30 -66Z M56 -60 L40 -88 L30 -66Z", "#9a6a3a")) + T(560, 290, "Promise kept.", 30, "#6a4a2a", 'font-family="cursive" font-weight="400"'), h: 330 },
+      { at: 23, cap: "For the first time in thirty years, the lighthouse shines across the bay.", eye: "Find Grandpa's little blue cottage in the picture.",
+        draw: () => sky("#0b1d2a", "#24506a") + stars(80, 21, 250) + P("M520 120 L0 40 L0 200Z", "#fff3b0", 'opacity=".28"') + P("M520 120 L800 60 L800 170Z", "#fff3b0", 'opacity=".18"') + sea(290, "#0f3440", "#0b2a33") + cliff("M380 300 Q460 160 560 150 Q640 160 700 300Z", "#0b1a20") + lighthouse(540, 150, 0.55) + C(540, 34, 18, "#fff7c0") + cliff("M0 450 L0 330 Q300 300 800 340 L800 450Z", "#16303a") + cottage(110, 345, 0.9) + [...Array(14)].map((_, i) => person(["nora", "theo", "grandpa", "ruth", "okafor", "ranger", "maya", "lena", "jordan", "patel", "kai", "hale", "ortiz", "brooks"][i], 220 + i * 40, 450, { back: 1, s: 0.42 })).join("") }
+    ],
+    w2d1: [
+      { at: 9, cap: "The glass case is empty. Maya looks for clues before anyone touches anything.", eye: "Find all three of Maya's clues in the picture.",
+        draw: () => classroom() + R(470, 80, 160, 150, "#bfe3f2", 'stroke="#8a6a3a" stroke-width="8"') + P("M630 84 L680 96 L680 230 L630 226Z", "#a9d4e6", 'stroke="#8a6a3a" stroke-width="6"') + R(628, 150, 10, 8, "#999") + P("M633 156 q8 6 4 14 q-6 8 4 16", "none", 'stroke="#1f2f5c" stroke-width="5" stroke-linecap="round"') + glassCase(550, 300, 110, 110) + footprint(470, 390, 0.6, -20) + person("patel", 380, 448, { armL: [-10, -76], armR: [10, -76], mouth: "o" }) + person("maya", 700, 448, { look: -1, armL: [-30, 0], hold: G("translate(-50 -132)", notebook(0, 0, 1)) }) },
+      { at: 21, cap: "Tap. Tap. Tap. Something is inside the supply closet.", eye: "What do you think is tapping? Make a guess before you turn the page!",
+        draw: () => classroom() + R(320, 80, 220, 250, "#a8784a", 'rx="4"') + R(330, 90, 200, 230, "#b9895a", 'rx="2"') + C(510, 210, 7, "#ffd36b") + T(430, 60, "SUPPLIES", 26, "#6a4a2a") + sfx(620, 120, "Tap.", 40, "#ffc23c", 10) + sfx(660, 220, "Tap.", 40, "#ffc23c", -6) + sfx(600, 310, "Tap.", 40, "#ffc23c", 8) + person("maya", 170, 448, { look: 1, armR: [40, -10], mouth: "o" }) }
+    ],
+    w2d2: [
+      { at: 5, cap: "A tiny brown face blinks up at her. It's Biscuit!", eye: "What was Biscuit standing on?",
+        draw: () => R(0, 0, 800, 450, "#6a4a30") + R(60, 30, 680, 400, "#3a2a1e") + R(80, 120, 640, 14, K.wood) + R(80, 260, 640, 14, K.wood) + [...Array(8)].map((_, i) => R(100 + i * 76, 40, 60, 80, ["#e85a43", "#3c7ec4", "#ffc23c", "#3aa76d"][i % 4], 'rx="4" opacity=".85"')).join("") + R(300, 290, 200, 110, "#ffc23c", 'rx="4"') + T(400, 360, "CRAYONS", 30, "#7a3a20") + [...Array(8)].map((_, i) => R(318 + i * 22, 270, 12, 30, ["#e85a43", "#3c7ec4", "#3aa76d", "#7b4fa0"][i % 4], 'rx="3"')).join("") + hamster(400, 250, 1.6) + P("M0 0 L800 0 L800 450 L0 450Z M60 30 L740 30 L740 430 L60 430Z", "#f6efe2", 'fill-rule="evenodd" opacity=".3"') + person("maya", 700, 450, { look: -1, armL: [-46, -20], mouth: "o", s: 0.9 }) },
+      { at: 16, cap: "Maya's notebook: the footprint compared with Jordan's sneaker, and her timeline.", eye: "Is the muddy footprint bigger or smaller than Jordan's shoe?",
+        draw: () => R(0, 0, 800, 340, "#fffdf6") + [...Array(10)].map((_, i) => L(0, 30 + i * 32, 800, 30 + i * 32, "#cfe0ea", 1.5)).join("") + L(70, 0, 70, 340, "#f2a7a0", 2) + footprint(200, 160, 2.2, 0) + G("translate(330 190)", P("M-14 -50 Q-18 -10 -12 10 Q-8 50 0 50 Q10 50 12 10 Q18 -10 12 -50 Q0 -62 -14 -50Z", "none", 'stroke="#3c7ec4" stroke-width="4" stroke-dasharray="8 6"') ) + T(200, 300, "muddy print", 22, "#7a5230") + T(330, 300, "Jordan", 22, "#3c7ec4") + L(450, 190, 760, 190, K.ink, 4) + [["3:30", "Jordan leaves"], ["4:00", "Lena leaves"], ["5:00", "floor mopped"], ["Mon", "trophy gone"]].map(([t, s], i) => C(480 + i * 88, 190, 9, i === 2 ? K.coral : K.sea) + T(480 + i * 88, 166, t, 20, K.ink) + T(480 + i * 88, 222, s.split(" ")[0], 16, "#5b706e") + T(480 + i * 88, 240, s.split(" ")[1], 16, "#5b706e")).join(""), h: 340 }
+    ],
+    w2d3: [
+      { at: 4, cap: "Different shoes leave different tread patterns. A ruler shows the size.", eye: "Which print has a small cut in it? What could have made it?",
+        draw: () => R(0, 0, 800, 330, "#e8dccb") + R(60, 270, 680, 30, "#ffe27a", 'rx="3" stroke="#b9962a" stroke-width="2"') + [...Array(35)].map((_, i) => L(70 + i * 19, 270, 70 + i * 19, i % 5 ? 280 : 288, "#6a5a2a", 2)).join("") + footprint(150, 140, 1.8, 0, "#7a5230", 1) + G("translate(320 140) scale(1.8)", P("M-16 -40 Q-20 -10 -14 10 Q-10 40 0 42 Q12 40 14 10 Q20 -10 14 -40 Q0 -52 -16 -40Z", "#7a5230", 'opacity=".85"') + [-28, -14, 0, 14, 28].map((y) => C(-6, y, 4, "#3b2513") + C(6, y, 4, "#3b2513")).join("")) + G("translate(490 140) scale(1.8)", P("M-16 -40 Q-20 -10 -14 10 Q-10 40 0 42 Q12 40 14 10 Q20 -10 14 -40 Q0 -52 -16 -40Z", "#7a5230", 'opacity=".85"') + [-30, -20, -10, 0, 10, 20, 30].map((y) => L(-12, y, 12, y, "#3b2513", 2.5)).join("")) + G("translate(660 140) scale(1.8)", P("M-16 -40 Q-20 -10 -14 10 Q-10 40 0 42 Q12 40 14 10 Q20 -10 14 -40 Q0 -52 -16 -40Z", "#7a5230", 'opacity=".85"') + P("M-10 -30 q10 8 20 0 M-10 -14 q10 8 20 0 M-10 2 q10 8 20 0 M-8 18 q8 8 16 0", "none", 'stroke="#3b2513" stroke-width="2.5"') + L(-6, 24, 8, 34, "#e8dccb", 3)) + ["zigzags", "circles", "lines", "waves + cut"].map((s, i) => T(150 + i * 170, 250, s, 18, "#5b4a2a")).join(""), h: 330 },
+      { at: 9, cap: "The three fingerprint patterns: loop, whorl and arch.", eye: "Look at your own fingertip. Which pattern do you have?",
+        draw: () => R(0, 0, 800, 320, "#f4f7f6") + [["loop", (i) => `M${-40 + i * 8} 50 L${-40 + i * 8} -10 Q${-40 + i * 8} ${-50 + i * 6} ${-6} ${-50 + i * 6} Q${30 - i * 6} ${-50 + i * 6} ${30 - i * 6} ${-10} L${30 - i * 6} 10`], ["whorl", (i) => `M${-46 + i * 9} 0 A${46 - i * 9} ${52 - i * 9} 0 1 1 ${-46 + i * 9} 1`], ["arch", (i) => `M-60 ${50 - i * 9} Q0 ${-10 - i * 10} 60 ${50 - i * 9}`]].map(([n, f], k) => G(`translate(${150 + k * 250} 140)`, E(0, 0, 70, 90, "#f2d3bd") + [0, 1, 2, 3, 4].map((i) => P(f(i), "none", 'stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"')).join("") + T(0, 140, n, 30, K.ink))).join(""), h: 320 }
+    ],
+    w2d4: [
+      { at: 4, cap: "Two blues side by side: Lena's fluffy scarf and the scratchy yarn from the latch.", eye: "Name two ways the yarns are different.",
+        draw: () => R(0, 0, 800, 320, "#fff8ea") + G("translate(230 160)", [...Array(12)].map((_, i) => C(-90 + (i % 6) * 36, -30 + Math.floor(i / 6) * 50, 34, "#9ad6f6")).join("") + [...Array(10)].map((_, i) => P(`M${-100 + i * 22} -60 q8 60 0 120`, "none", 'stroke="#c6ecff" stroke-width="3"')).join("") + T(0, 120, "Lena's scarf", 24, "#2f6a8a")) + G("translate(570 160)", P("M-80 0 q20 -30 40 0 t40 0 t40 0 t40 0", "none", 'stroke="#1f2f5c" stroke-width="16"') + [...Array(14)].map((_, i) => L(-80 + i * 12, -6, -86 + i * 12, -22, "#2c3e77", 2)).join("") + T(0, 120, "yarn from the latch", 24, "#1f2f5c")) + magnifier(560, 150, 1.6, -100), h: 320 },
+      { at: 16, cap: "Mr. Brooks lifts his boot, and Maya catches a glimpse of the bottom.", eye: "What two things is Mr. Brooks wearing that match the clues?",
+        draw: () => R(0, 0, 800, 450, "#eae2d2") + R(0, 330, 800, 120, "#cfc5b0") + [...Array(6)].map((_, i) => R(20 + i * 130, 120, 100, 140, "#7fa6c2", 'rx="6"')).join("") + R(0, 300, 800, 8, "#b9ad96") + G("translate(250 448)", R(-70, -110, 120, 90, "#9aa8b6", 'rx="8"') + C(-50, -12, 12, "#333") + C(30, -12, 12, "#333") + R(-40, -150, 20, 40, "#5a7a9a") + L(-60, -110, -80, -170, "#777", 5)) + person("brooks", 400, 448, { armL: [-60, 20], mouth: "smile", look: -1 }) + G("translate(470 400) rotate(-50)", R(-16, -10, 32, 52, "#151515", 'rx="6"') + P("M-12 6 l6 6 l6 -6 l6 6 l6 -6 M-12 22 l6 6 l6 -6 l6 6 l6 -6", "none", 'stroke="#ffc23c" stroke-width="3"')) + person("maya", 690, 448, { look: -1, mouth: "o", armL: [-36, -30] }) + C(470, 400, 60, "none", `stroke="${K.coral}" stroke-width="4" stroke-dasharray="10 8"`) }
+    ],
+    w2d5: [
+      { at: 12, cap: "Saturday's storm: Mr. Brooks rescues the trophy from the rain.", eye: "Why did Mr. Brooks's hat get snagged on the window?",
+        draw: () => sky("#384a5a", "#5c7286") + rain(5, 90) + R(120, 60, 560, 300, "#f6efe2", 'opacity=".95"') + R(140, 80, 180, 160, "#33485a", 'stroke="#8a6a3a" stroke-width="8"') + P("M320 84 L380 70 L380 236 L320 236Z", "#4a6073", 'stroke="#8a6a3a" stroke-width="6"') +  + R(330, 280, 60, 40, "#9ab", 'rx="4"') + E(360, 280, 30, 6, "#7fb8e0") + glassCase(560, 300, 90, 90) + person("brooks", 440, 448, { armL: [-6, -40], armR: [40, -30], hold: trophy(66, -168, 0.8), look: 1 }) + R(0, 360, 800, 90, "#cfc5b0") + R(120, 360, 560, 6, "#b9ad96"), h: 450 },
+      { at: 22, cap: "The trophy is back, and Room 12 has two winners this year.", eye: "Who is cheering from his cage?",
+        draw: () => classroom() + glassCase(560, 300, 110, 120, trophy(560, 0, 1.2).replace("translate(560 0)", "translate(0 0)")) + R(640, 250, 120, 70, "#d0e4ea", 'stroke="#888" stroke-width="3"') + [...Array(6)].map((_, i) => L(648 + i * 20, 252, 648 + i * 20, 318, "#888", 2)).join("") + hamster(700, 300, 0.6) + person("jordan", 120, 448, { armL: [-26, -60], armR: [26, -60], mouth: "o" }) + person("maya", 230, 448, { armL: [-30, -56], armR: [30, -56] }) + person("lena", 340, 448, { armL: [-26, -60], armR: [26, -60] }) + person("patel", 450, 448, { armR: [30, -40] }) + person("brooks", 760, 448, { look: -1, armL: [-24, -40] }) + [...Array(18)].map((_, i) => R(80 + (i * 97) % 640, 20 + (i * 53) % 200, 8, 14, ["#e85a43", "#ffc23c", "#3c7ec4", "#3aa76d"][i % 4], `transform="rotate(${i * 37} ${84 + (i * 97) % 640} ${27 + (i * 53) % 200})"`)).join("") }
+    ],
+    w2d6: [
+      { at: 6, cap: "The Silver Compass, and behind it a giant clock stopped at 3:17.", eye: "What time does the clock show?",
+        draw: () => museumRoom(0) + R(250, 30, 300, 40, "#c9bba0") + T(400, 58, "ROUND ROOM", 22, "#6a5a40") + grandClock(560, 330, 0.95, 3, 17) + glassCase(330, 300, 90, 70, compass(330, -30, 28).replace("translate(330 -30)", "translate(0 -30)")) + person("hale", 170, 448, { armR: [50, -20], look: 1 }) + person("maya", 290, 448, { look: 1, mouth: "o", s: 0.68 }) + person("lena", 380, 448, { look: 1, s: 0.68 }) + person("kai", 690, 448, { look: -1 }) },
+      { at: 22, cap: "BONG! The clock that stopped a hundred years ago strikes midnight.", eye: "How many times did the clock chime?",
+        draw: () => museumRoom(1) + G("translate(400 30)", P("M-260 60 Q0 -10 260 60", "none", 'stroke="#d6d2c4" stroke-width="10"') + [...Array(13)].map((_, i) => L(-220 + i * 36, 50 - Math.sin(i / 12 * Math.PI) * 30, -220 + i * 36, 100 - Math.sin(i / 12 * Math.PI) * 10, "#d6d2c4", 6)).join("") + E(280, 70, 40, 24, "#d6d2c4")) + [...Array(5)].map((_, i) => R(80 + i * 130, 370, 110, 46, ["#e85a43", "#3c7ec4", "#7b4fa0", "#3aa76d", "#ffc23c"][i], 'rx="22"') + C(102 + i * 130, 380, 14, ["#c68642", "#f6d3b5", "#7a4a2a", "#e0b48a", "#8d5524"][i])).join("") + person("maya", 330, 448, { s: 0.6, mouth: "o", armR: [20, -40] }) + person("lena", 400, 448, { s: 0.6, mouth: "o", look: -1 }) + sfx(600, 170, "BONG!", 64, "#ffc23c", 8) + sfx(160, 200, "BONG!", 44, "#ffc23c", -10) + flashlight(440, 330, -30, 1) }
+    ],
+    w2d7: [
+      { at: 17, cap: "Four grown-ups spent the night in the museum. Which one swapped the compass?", eye: "Who looks suspicious to you? Find one clue for each person.",
+        draw: () => R(0, 0, 800, 450, "#2a3442") + [...Array(4)].map((_, i) => R(40 + i * 190, 40, 150, 380, "#f3ead6", 'rx="10"') + R(40 + i * 190, 40, 150, 40, K.coral, 'rx="10"') + T(115 + i * 190, 70, ["Dr. Hale", "Mr. Ortiz", "Kai", "Mrs. Pemberton"][i], i === 3 ? 17 : 22, "#fff")).join("") + person("hale", 115, 400, { hold: compass(42, -100, 14, 1), armR: [26, 30] }) + person("ortiz", 305, 400, { mouth: "flat" }) + person("kai", 495, 400, { look: -1 }) + person("pemberton", 685, 400, { mouth: "flat", look: 1 }) },
+      { at: 28, cap: "Behind the pendulum, an envelope: TO THE DETECTIVE.", eye: "The card is covered in strange symbols. What do they remind you of?",
+        draw: () => museumRoom(1) + grandClock(300, 420, 1.15, 12, 0, 1) + G("translate(590 190) rotate(5)", R(-140, -90, 280, 180, "#f7f1e3", 'stroke="#d0c4a8" stroke-width="2"') + T(0, -46, "TO THE DETECTIVE", 26, K.ink) + [[-90, 0, "M-14 -14 L14 -14 L14 14"], [-45, 0, "M-14 -14 L-14 14 L14 14 L14 -14"], [0, 0, "M-14 14 L0 -14 L14 14"], [45, 0, "M-14 -14 L14 -14 L14 14 L-14 14"], [90, 0, "M14 -14 L-14 -14 L-14 14"], [-67, 50, "M-14 -14 L-14 14 L14 14"], [-22, 50, "M-14 -14 L0 14 L14 -14"], [22, 50, "M14 -14 L14 14 L-14 14"], [67, 50, "M-14 14 L-14 -14 L14 -14 L14 14"]].map(([x, y, d], i) => G(`translate(${x} ${y})`, P(d, "none", `stroke="${K.ink}" stroke-width="3.5"`) + (i % 3 === 1 ? C(0, 0, 3.5, K.ink) : ""))).join("")) + person("maya", 470, 448, { look: 1, mouth: "o", armR: [36, -50], s: 0.85 }) }
+    ]
+  };
+  function render(id) {
+    return (P1[id] || []).map((p) => ({ at: p.at, cap: p.cap, eye: p.eye, svg: svg(p.draw(), p.cap, p.h || 450) }));
+  }
+  return { render, ids: Object.keys(P1) };
+})();
+
+</script>
 <script>window.DA_CLOUD = true;</script>
 <script>
 // Detective Academy: chapter data. Week 1 = The Lighthouse Code.
@@ -932,6 +1176,7 @@ const ICONS = {
   photo: '<rect x="3" y="4" width="18" height="16" rx="1" fill="#fff" stroke="#5b706e"/><rect x="5" y="6" width="14" height="10" fill="#8fd3c8"/><path d="M10 16V9h4v7" fill="#fff"/>',
   heart: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z" fill="#e85a43"/>',
   check: '<path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  search: '<circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   medal: '<path d="M8 2h3l1 6-3 1zM16 2h-3l-1 6 3 1z" fill="#e85a43"/><circle cx="12" cy="15" r="6" fill="#ffc23c"/><circle cx="12" cy="15" r="3.5" fill="none" stroke="#d99a10" stroke-width="1.5"/>'
 };
 const icon = (n, s = 24, extra = "") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${ICONS[n] || ICONS.gift}</svg>`;
@@ -1051,6 +1296,16 @@ for (const c of CH) { for (const w of c.words) SPLITS[w.w.toLowerCase()] = w.s; 
 const EXTRA = { lighthouse: "light|house", grandpa: "grand|pa", together: "to|geth|er", remember: "re|mem|ber", library: "li|brar|y", photograph: "pho|to|graph", envelope: "en|ve|lope", binoculars: "bi|noc|u|lars", flashlight: "flash|light", whispered: "whis|pered", staircase: "stair|case", everybody: "ev|ery|bod|y", sketchbook: "sketch|book", afternoon: "af|ter|noon", foghorn: "fog|horn", thermos: "ther|mos", pelican: "pel|i|can", abernathy: "ab|er|nath|y", morse: "morse", disappeared: "dis|ap|peared", beautiful: "beau|ti|ful", wooden: "wood|en", midnight: "mid|night", combination: "com|bi|na|tion", brilliant: "bril|liant", reunited: "re|u|nit|ed", predators: "pred|a|tors", adaptation: "ad|ap|ta|tion", scrambling: "scram|bling", hesitated: "hes|i|tat|ed", scanned: "scanned", muttered: "mut|tered", peered: "peered", spiral: "spi|ral", ranger: "ran|ger", accidentally: "ac|ci|den|tal|ly", apologize: "a|pol|o|gize", disappointment: "dis|ap|point|ment" };
 Object.assign(SPLITS, EXTRA);
 
+// ---------- story pictures ----------
+const PIC = {};
+function pictures(id) { try { return PIC[id] || (PIC[id] = self.ART ? self.ART.render(id) : []); } catch (e) { return []; } }
+const figure = (p) => `<figure class="pic">${p.svg}<figcaption>${esc(p.cap)}${p.eye ? `<span class="eye">${icon("search", 18)} <b>Detective eye:</b> ${esc(p.eye)}</span>` : ""}</figcaption></figure>`;
+function recapPic(c) {
+  const i = CH.indexOf(c), prev = i > 0 ? pictures(CH[i - 1].id) : [];
+  const p = prev[prev.length - 1] || pictures(c.id)[0];
+  return p ? `<figure class="pic recap">${p.svg}<figcaption>${i > 0 ? "Last time: " : ""}${esc(p.cap)}</figcaption></figure>` : "";
+}
+
 // ---------- rendering ----------
 function chips() {
   const r = rank();
@@ -1147,7 +1402,7 @@ function viewPlay() {
     ${stepHTML(c, r, step)}</section></div>`;
 }
 function stepHTML(c, r, step) {
-  if (step === "recap") return `<h1>${esc(c.title)}</h1><div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>${c.notebookFirst ? "Today you'll learn new words and grammar, practice breaking long words, then write your Case Report and name the culprit BEFORE you read the final chapter!" : "Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook."}</p><div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
+  if (step === "recap") return `<h1>${esc(c.title)}</h1>${recapPic(c)}<div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>${c.notebookFirst ? "Today you'll learn new words and grammar, practice breaking long words, then write your Case Report and name the culprit BEFORE you read the final chapter!" : "Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook."}</p><div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
   if (step === "words") {
     const cards = c.words.map((w) => `<div class="wcard"><h3>${esc(w.w)} <button class="spk" data-act="say" data-t="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">${icon("spk", 18)} Hear</button></h3><div class="small muted">${esc(w.s.split("|").join(" \u00b7 "))}</div><div>${esc(w.m)}</div></div>`).join("");
     const items = c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) }));
@@ -1156,13 +1411,14 @@ function stepHTML(c, r, step) {
   if (step === "grammar") return `<h2>Grammar: ${esc(c.grammar.title)}</h2><div class="rule">${c.grammar.rule}</div>${itemsHTML("grammar", c.grammar.items)}`;
   if (step === "breaker") return breakerHTML(c);
   if (step === "read") {
-    const bold = new Set(), body = c.passage.map((p) => "<p>" + p.split(/(\s+)/).map((tok) => {
+    const pics = pictures(c.id);
+    const bold = new Set(), body = c.passage.map((p, pi) => "<p>" + p.split(/(\s+)/).map((tok) => {
       if (/^\s+$/.test(tok)) return tok;
       const core = tok.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, "");
       const isV = c.bold.includes(core) && !bold.has(core);
       if (isV) bold.add(core);
       return `<span class="w${isV ? " v" : ""}" data-w="${esc(core)}">${esc(tok)}</span>`;
-    }).join("") + "</p>").join("");
+    }).join("") + "</p>" + pics.filter((x) => x.at === pi).map(figure).join("")).join("");
     return `<h2>${esc(c.title)}</h2><div class="rule small">Read out loud. Stuck on a word? <b>Tap it</b> to hear it and see its chunks. This week's words are highlighted.</div>
       <div class="actions" style="margin:0 0 10px"><button class="btn2" data-act="big">${U.big ? "Smaller text" : "Bigger text"}</button></div>
       <div class="read ${U.big ? "big" : ""}" id="reading">${body}</div><div class="actions"><button class="btn" data-act="next">I finished reading</button></div>`;
