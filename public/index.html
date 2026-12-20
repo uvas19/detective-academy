@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detective Academy</title>
+<meta name="claude:search" content="A reading adventure app for a fourth grader: one mystery chapter a day with vocabulary, grammar, word-breaking practice, a reading passage, a quiz that unlocks the next chapter, and a writing notebook. Stars, streaks, badges and a case board of clue cards track progress, and a treasure chest of rewards shows what the reader is working toward. A PIN-protected parent area reviews writing and approves rewards. Like a gamified reading workbook or a story-based learning game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef6f4,#0b2224);--card:light-dark(#ffffff,#12353a);--ink:light-dark(#16302f,#e8f4f2);--soft:light-dark(#5b706e,#9fbcb8);--sea:light-dark(#0d5c63,#5fc2c4);--deep:light-dark(#0d5c63,#0f474d);--foam:light-dark(#dcefeb,#1a4449);--coral:light-dark(#e85a43,#ff7b63);--sun:#ffc23c;--ok:light-dark(#1f8a4c,#5fd18f);--bad:light-dark(#c43b2b,#ff8a78);--line:light-dark(#cfe2de,#24545a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.btn{background:var(--coral);color:#fff;font-weight:600}.btn2{background:var(--foam);color:var(--ink);font-weight:600}.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 2px 0 var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.muted{color:var(--soft)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;font:800 24px "Baloo 2",sans-serif;margin-right:auto;color:#fff;background:none;padding:4px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav button{background:transparent;color:#d8f0ec;font-weight:600}
+.nav button[aria-current=page]{background:rgba(255,255,255,.16);color:#fff}
+.chips{display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-weight:600;white-space:nowrap}
+</style>
+<header class="top"><div class="wrap">
+  <button class="brand" data-act="go" data-v="home" aria-label="Detective Academy home">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 12h8l3 24H13z" fill="#fff"/><path d="M16 20h8M15 28h10" stroke="#e85a43" stroke-width="3"/><rect x="15" y="6" width="10" height="6" rx="1" fill="#ffc23c"/><path d="M14 6h12l-6-4z" fill="#e85a43"/></svg>
+    Detective Academy
+  </button>
+  <nav class="nav" aria-label="Main">
+    <button data-act="go" data-v="home">Home</button>
+    <button data-act="go" data-v="board">Case Board</button>
+    <button data-act="go" data-v="chest">Treasure Chest</button>
+    <button data-act="go" data-v="parent">Grown-ups</button>
+  </nav>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<style>
+main#view{padding-top:24px;padding-bottom:60px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.hero{background:var(--sea);color:#fff;border-radius:26px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center;overflow:hidden;position:relative}
+.hero h1{font-size:clamp(32px,5vw,48px);color:#fff}
+.hero .kicker{opacity:.85;font-weight:600}
+.hero p{margin:.2em 0 1em;max-width:52ch}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg.lh{display:none}}
+.beam{transform-origin:95px 58px;animation:sweep 4s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-22deg)}to{transform:rotate(14deg)}}
+.goal{display:grid;gap:12px}
+.goal .ico{width:84px;height:84px;border-radius:22px;background:var(--foam);display:grid;place-items:center}
+.bar{height:16px;border-radius:99px;background:var(--foam);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .6s}
+.path{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:640px){.path{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.node{display:grid;justify-items:center;gap:4px;text-align:center;font-size:13px;background:none;padding:6px;color:var(--ink)}
+.node .dot{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--foam);border:3px solid var(--line);font:800 22px "Baloo 2",sans-serif}
+.node.done .dot{background:var(--sea);color:#fff;border-color:var(--sea)}
+.node.now .dot{background:var(--coral);color:#fff;border-color:var(--coral);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(232,90,67,.2)}}
+.stars{display:flex;gap:2px;justify-content:center}
+.sec{margin-top:22px}
+.badges{display:flex;flex-wrap:wrap;gap:10px}
+.badge{display:flex;align-items:center;gap:8px;background:var(--foam);border-radius:99px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px}
+.badge.off{opacity:.4}
+.note{background:light-dark(#fff4d6,#3b3317);border-radius:16px;padding:14px 16px}
+</style>
+
+<main id="view" class="wrap" aria-live="polite">
+  <div class="card"><h2>Opening the case files...</h2><p class="muted">Getting your progress ready.</p></div>
+</main>
+
+<style>
+.player{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+@media(max-width:820px){.player{grid-template-columns:minmax(0,1fr)}.steps{display:flex;overflow-x:auto}}
+.steps{display:grid;gap:6px;align-content:start}
+.steps div{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap;color:var(--soft)}
+.steps div.on{background:var(--card);color:var(--ink)}
+.steps div.ok{color:var(--ok)}
+.steps b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--foam);font-size:13px;flex:none}
+.steps .ok b{background:var(--ok);color:#fff}
+.rule{background:var(--foam);border-radius:16px;padding:14px 18px;margin:8px 0 16px}
+.wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+.wcard{border:2px solid var(--line);border-radius:16px;padding:14px}
+.wcard h3{font-size:26px;margin:0;display:flex;justify-content:space-between;align-items:center}
+.spk{background:var(--foam);color:var(--ink);min-height:40px;padding:6px 12px;font-size:14px;font-weight:600}
+.no-tts .spk{display:none}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item.ok .q::before{content:"\2713 ";color:var(--ok);font-weight:800}
+.item.bad .q{color:var(--bad)}
+.q{font-weight:600;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:var(--foam);color:var(--ink);text-align:left}
+.opts button.sel{background:var(--sea);color:#fff}
+.opts.prove{display:grid}
+.opts.prove button{font-style:italic;border-left:5px solid var(--line)}
+.opts.prove button.sel{border-left-color:var(--sun)}
+.ord{display:grid;gap:6px}
+.ord div{display:flex;gap:8px;align-items:center;background:var(--foam);border-radius:12px;padding:6px 8px}
+.ord span{flex:1}
+.ord button{min-height:40px;padding:4px 12px;background:var(--card);color:var(--ink)}
+.hint{color:var(--coral);font-size:15px;margin-top:6px}
+.reveal{color:var(--soft);font-size:15px;margin-top:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.brk{display:flex;flex-wrap:wrap;align-items:center;gap:0;font:600 30px Lexend,sans-serif;margin:6px 0}
+.brk span{padding:0 1px}
+.brk button{min-height:44px;width:22px;padding:0;background:transparent;border-radius:6px;color:var(--soft);font-size:26px}
+.brk button.cut{color:var(--coral);background:var(--foam)}
+.brk button:hover{background:var(--foam)}
+.read{font-size:21px;line-height:1.9;max-width:68ch}
+.read.big{font-size:25px}
+.read p{margin:0 0 1em}
+.read .w{cursor:pointer;border-radius:6px}
+.read .w:hover{background:var(--foam)}
+.read .v{font-weight:600;background:light-dark(#fff1c7,#45391a);padding:0 3px}
+#pop{position:fixed;z-index:20;background:var(--card);border:2px solid var(--sea);border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);display:none;max-width:300px}
+#pop .chunks{font:600 26px Lexend,sans-serif;color:var(--sea)}
+textarea{width:100%;min-height:220px;line-height:1.7}
+.meter{display:flex;align-items:center;gap:12px;margin-top:8px}
+.meter .bar{flex:1}
+.clue{background:light-dark(#fffaf0,#2a2a1c);border:3px dashed var(--sun);border-radius:18px;padding:18px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.boardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.clue.lock{border-color:var(--line);opacity:.6}
+.chest{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.rw{display:grid;gap:10px;align-content:start;border:3px solid transparent}
+.rw.goalon{border-color:var(--sun)}
+.rw .ico{width:96px;height:96px;border-radius:24px;background:var(--foam);display:grid;place-items:center}
+.cost{display:flex;align-items:center;gap:6px;font:800 22px "Baloo 2",sans-serif}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{background:var(--foam);color:var(--ink);font-weight:600}
+.tabs button[aria-current=true]{background:var(--sea);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.done-stars{display:flex;gap:12px;justify-content:center;margin:10px 0 18px}
+.done-stars svg{animation:pop .6s backwards}
+.done-stars svg:nth-child(2){animation-delay:.25s}.done-stars svg:nth-child(3){animation-delay:.5s}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.25)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:14px 20px;border-radius:16px;font-weight:600;display:none;z-index:30;max-width:90vw}
+.saved{font-size:13px;color:var(--soft)}
+</style>
+<div id="pop" role="dialog" aria-label="Word helper"></div>
+<div id="toast" role="status"></div>
+<script>
+// Detective Academy: chapter data. Week 1 = The Lighthouse Code.
+// Splits use "|" between chunks.
+window.COURSE = {
+  title: "The Lighthouse Code",
+  milestone: "Milestone 1",
+  chapters: [
+  {
+    id: "w1d1", day: 1, weekday: "Monday", title: "Lights in the Fog",
+    recap: "Nora is spending a week with Grandpa Leo at Pelican Point, beside an old lighthouse that has been dark for thirty years.",
+    words: [
+      { w: "shimmer", m: "to shine with a soft light that seems to move", s: "shim|mer" },
+      { w: "murky", m: "dark and hard to see through", s: "mur|ky" },
+      { w: "confident", m: "sure of yourself", s: "con|fi|dent" },
+      { w: "steadily", m: "in an even, regular way that does not stop", s: "stead|i|ly" },
+      { w: "peer", m: "to look closely, as if trying to see something hard to see", s: "peer" },
+      { w: "drift", m: "to move slowly, carried by water or air", s: "drift" }
+    ],
+    wordFill: [
+      { q: "The leaves began to ___ down the slow river.", a: "drift" },
+      { q: "Sunlight made the lake ___ like glitter.", a: "shimmer" },
+      { q: "I couldn't see the bottom of the ___ pond.", a: "murky" },
+      { q: "Mia felt ___ because she had practiced for weeks.", a: "confident" },
+      { q: "The rain fell ___ all night long.", a: "steadily" },
+      { q: "I had to ___ through the dusty window to see inside.", a: "peer" }
+    ],
+    grammar: {
+      title: "Nouns",
+      rule: "A <b>noun</b> names a person, place, thing or idea. A <b>common noun</b> names any one: <i>girl, cottage, boat</i>. A <b>proper noun</b> names one special person, place or thing and starts with a <b>capital letter</b>: <i>Nora, Pelican Point, December</i>.",
+      items: [
+        { t: "mc", q: "Which one is a proper noun?", o: ["lighthouse", "Nora", "boat"], a: 1 },
+        { t: "mc", q: "Which one is a common noun?", o: ["December", "Grandpa Leo", "fog"], a: 2 },
+        { t: "mc", q: "Which one is a proper noun?", o: ["cottage", "Pelican Point", "flashlight"], a: 1 },
+        { t: "mc", q: "How many nouns are in this sentence? \"Nora saw a light at the top of the tower.\"", o: ["2", "3", "4"], a: 2, hint: "Look for: Nora, light, top, tower." },
+        { t: "text", exact: true, q: "Type the sentence with the correct capital letters: nora stayed with grandpa leo at pelican point.", a: ["Nora stayed with Grandpa Leo at Pelican Point."], hint: "Names of people and places need capitals. So does the first word." }
+      ]
+    },
+    breaker: {
+      title: "What is a syllable?",
+      rule: "A <b>syllable</b> is one beat of a word. <b>Every syllable has one vowel sound.</b> Clap the beats: fog (1), light-house (2), con-fi-dent (3).",
+      words: ["light|house", "shim|mer", "con|fi|dent", "De|cem|ber", "stead|i|ly", "ther|mos"]
+    },
+    passage: ["Nora had never spent a whole week away from home before. But this December, while her parents were away on a work trip, she was staying with Grandpa Leo in his little blue cottage at Pelican Point. From her bedroom window, she could see the whole bay. At the far end of it, standing on a rocky cliff, was the old Pelican Point Lighthouse.", "\"Does the light still work?\" Nora asked on her first night.", "Grandpa shook his head. \"Not for thirty years. The city turned it off and locked the door. Only the foghorn still works. It turns on by itself whenever the fog rolls in.\"", "The next morning, Grandpa woke her before sunrise to go fishing. Nora loved how the water looked at that hour, smooth and gray like a sheet of glass, and how the first light made it shimmer like a thousand tiny mirrors.", "But this morning, something was different. A thick fog had rolled in from the ocean during the night. When Nora stepped outside, the air felt cold and wet against her cheeks. She could barely see the end of the wooden dock, and the water below it looked murky and dark.", "\"Maybe we should wait,\" she said, pulling her jacket tighter.", "Grandpa smiled. He looked calm and confident, the way he always did on the water. \"Fish don't mind fog,\" he said. \"Besides, I know this bay better than I know my own kitchen.\"", "They loaded the poles, a bucket of bait, and a thermos of hot cocoa into the small green boat. Grandpa pulled the cord, and the motor coughed twice, then hummed steadily. Within minutes, the dock had disappeared behind them. All Nora could see was a white wall in every direction. She peered into the fog, but there was nothing to see. How could anyone know where they were going when everything looked the same?", "Suddenly, Grandpa turned off the motor. The boat began to drift in silence.", "\"Listen,\" he whispered.", "At first, Nora heard only the slap of water against the boat. Then she noticed a low, deep sound far away. It repeated every few seconds, like a giant humming the same note.", "\"That's the foghorn at the lighthouse,\" Grandpa said. \"When sailors can't see, they use their ears. As long as that horn stays on our left, we're heading toward the fishing spot.\"", "They steered by sound all morning. By the time the sun burned through the fog, they had caught four silver fish. Nora felt proud. She had learned that a good sailor uses every sense she has, not just her eyes.", "That night, Nora couldn't sleep. The fog had come back, thick and white, and the foghorn was moaning across the bay. She got out of bed and went to the window.", "The lighthouse was a dark shape against the gray sky, just as it had been every night for thirty years.", "Then, at the very top, a light blinked.", "Nora rubbed her eyes. The lighthouse was supposed to be dead. But the light blinked again. Three quick flashes. Then three long ones. Then three quick flashes again. Then darkness.", "Nora pressed her face against the cold glass and waited. A minute later, it happened again. Short, short, short. Long, long, long. Short, short, short.", "It wasn't the old lighthouse lamp. It was too small and too shaky, like a flashlight in someone's hand.", "Somebody was up there, at the top of a lighthouse that had been locked for thirty years. And somebody was trying to send a message.", "Nora's heart pounded. She thought about waking Grandpa, but by the time she reached the door, the light was gone. The tower stood dark and silent once more.", "She climbed back into bed and pulled the blanket up to her chin. She didn't know who was in the lighthouse. She didn't know what the flashes meant.", "But she knew one thing for sure. Tomorrow, she was going to find out."],
+    bold: ["shimmer", "murky", "confident", "steadily", "peered", "drift"],
+    quiz: [
+      { t: "mc", q: "Why is Nora staying with Grandpa Leo this week?", o: ["Her parents are away on a work trip", "It is her summer vacation", "Grandpa is sick", "Her school is closed for repairs"], a: 0 },
+      { t: "mc", q: "Why doesn't the lighthouse light work anymore?", o: ["A storm broke the lamp", "The city turned it off thirty years ago", "The owls knocked it over", "It ran out of oil"], a: 1, hint: "Look at what Grandpa says on Nora's first night." },
+      { t: "mc", q: "\"The water below it looked murky and dark.\" Murky means:", o: ["warm and calm", "bright and sparkly", "dark and hard to see through", "loud and wavy"], a: 2, hint: "The word next to murky is a clue." },
+      { t: "mc", q: "How did Grandpa find the fishing spot in the fog?", o: ["He used a map", "He followed another boat", "He listened to the foghorn", "He waited for the sun"], a: 2 },
+      { t: "prove", q: "Which sentence PROVES the light was not the old lighthouse lamp?", o: ["The lighthouse was supposed to be dead.", "It was too small and too shaky, like a flashlight in someone's hand.", "Then, at the very top, a light blinked.", "The tower stood dark and silent once more."], a: 1 },
+      { t: "order", q: "Put these events in order.", o: ["Nora and Grandpa go fishing in the fog", "They find the fishing spot by listening", "Nora sees a light blink at the top of the lighthouse", "The light goes dark again"] }
+    ],
+    notebook: { prompt: "You are Nora at the window. Describe what you see, hear and feel when the light blinks.", starter: "Outside my window I can see ___. I can hear ___. When the light blinks, I feel ___ because ___.", target: 30 },
+    clue: { icon: "flash", title: "The Flashes", text: "Short-short-short. Long-long-long. Short-short-short. From the top of a lighthouse that has been locked for thirty years." },
+    teaser: "Nora goes looking for answers and finds a note that someone wanted her to find."
+  },
+  {
+    id: "w1d2", day: 2, weekday: "Tuesday", title: "The Note in the Library Book",
+    recap: "Nora saw a light flashing at the top of a lighthouse that has been locked for thirty years.",
+    words: [
+      { w: "ordinary", m: "plain and normal; nothing special", s: "or|di|nar|y" },
+      { w: "curious", m: "wanting to know or learn something", s: "cu|ri|ous" },
+      { w: "hesitate", m: "to stop for a moment because you are not sure", s: "hes|i|tate" },
+      { w: "scan", m: "to look quickly over a whole area", s: "scan" },
+      { w: "mutter", m: "to speak quietly, almost to yourself", s: "mut|ter" },
+      { w: "triumphant", m: "very happy and proud because you won or succeeded", s: "tri|um|phant" }
+    ],
+    wordFill: [
+      { q: "Jay likes to ___ the playground when he looks for his friend.", a: "scan" },
+      { q: "The cat was ___ about the new box and climbed inside.", a: "curious" },
+      { q: "When Sam is grumpy, he likes to ___ to himself.", a: "mutter" },
+      { q: "It was an ___ Tuesday until the fire drill started.", a: "ordinary" },
+      { q: "Lia gave a ___ cheer when her team won.", a: "triumphant" },
+      { q: "Don't ___. Just jump into the pool!", a: "hesitate" }
+    ],
+    grammar: {
+      title: "Verbs and past tense",
+      rule: "A <b>verb</b> is an action word: <i>run, read, open</i>. To show something already happened, we usually add <b>-ed</b>: <i>look \u2192 looked</i>. Consonant + y? Change y to i: <i>hurry \u2192 hurried</i>. Some verbs are <b>irregular</b>: <i>find \u2192 found, run \u2192 ran, give \u2192 gave</i>.",
+      items: [
+        { t: "mc", q: "Which word is the verb? \"Theo pulled a book off the shelf.\"", o: ["Theo", "pulled", "shelf"], a: 1 },
+        { t: "mc", q: "What is the past tense of find?", o: ["finded", "found", "finds"], a: 1 },
+        { t: "mc", q: "What is the past tense of hurry?", o: ["hurryed", "hurried", "hurries"], a: 1, hint: "Consonant + y: change the y to i, then add -ed." },
+        { t: "mc", q: "What is the past tense of give?", o: ["gave", "gived", "giving"], a: 0 },
+        { t: "text", exact: true, q: "Rewrite in the past tense: Yesterday, Nora find a note and run to the desk.", a: ["Yesterday, Nora found a note and ran to the desk."], hint: "find becomes found; run becomes ran." }
+      ]
+    },
+    breaker: {
+      title: "Compound words",
+      rule: "A <b>compound word</b> is two small words stuck together. Find the two words, read each one, then put them back together: <i>break + fast = breakfast</i>.",
+      words: ["break|fast", "eye|brow", "grand|son", "some|thing", "under|neath", "every|thing"]
+    },
+    passage: ["At breakfast, Nora told Grandpa everything: the blinking light, the three short flashes and three long ones, the way it stopped and started again.", "Grandpa raised one eyebrow and sipped his coffee. \"That lighthouse has been locked up tight for thirty years,\" he said. \"Maybe it was a boat's light, out on the water.\"", "\"It wasn't a boat,\" Nora said. \"It was at the very top.\"", "Grandpa studied her face for a long moment. Then he smiled. \"Well, if you want to learn about that lighthouse, there's one person who knows more than anyone. Mrs. Okafor, at the library.\"", "The Pelican Point Library looked like an ordinary building, just a plain brick box with a flag out front. Inside, it smelled like old paper and rain. Behind the front desk sat a woman with silver glasses and a bright orange sweater. Next to her, a boy about Nora's age was stacking returned books onto a cart.", "\"Mrs. Okafor?\" Nora asked. \"I'm curious about the old lighthouse. Do you have any books about it?\"", "Mrs. Okafor's eyes lit up. \"Theo,\" she said to the boy, \"would you show our visitor the local history shelf?\"", "Theo turned out to be Mrs. Okafor's grandson. He led Nora to a dusty shelf in the back corner and pulled out a thick book called The Keepers of Pelican Point. \"Nobody's checked this out in years,\" he said.", "When Nora opened the cover, a folded yellow note slid out and landed by her shoe.", "She picked it up, then hesitated. What if it was something private? Theo leaned closer. \"Well? Open it!\"", "Nora unfolded the paper. In neat purple handwriting, it said:", "If you are reading this, look under the oldest chair.", "Nora and Theo looked at each other. Then they both scanned the room. Most of the chairs were shiny and new, with blue cushions. But near the tall window sat one wooden rocking chair. Its paint was cracked, and its arms were worn smooth.", "\"That has to be it,\" Nora muttered.", "She knelt beside the rocking chair and peeked underneath. Taped to the bottom of the seat was a small envelope. The tape looked new.", "Inside the envelope were two things. The first was an old black-and-white photograph of a girl about ten years old, standing in front of the lighthouse with a pair of binoculars around her neck. On the back, someone had written: Ruth, 1974.", "The second was a white card with a line of letters that made no sense at all:", "WKH NHB LV ZLWK WKH RZOV", "\"What language is that?\" Theo whispered.", "\"I don't think it's a language,\" Nora said slowly. \"I think it's a code.\"", "They hurried back to the front desk. When Mrs. Okafor saw the photograph, her face went pale.", "\"Oh my,\" she said softly. \"That's Ruth Abernathy. Her father was the last lighthouse keeper. Ruth and I were in the same class at school. When we were eleven, her father got a new job far away, and the family left in such a hurry that she never even said goodbye. I haven't heard from her in fifty years.\"", "\"But the tape on the envelope looks new,\" Theo said. \"Someone put it there recently.\"", "Nora's mind was racing. A light in a lighthouse that had been dark for thirty years. A secret note, hidden in a book about that same lighthouse. A girl who had left town fifty years ago and never come back.", "They had to be connected. But how?", "Nora gave Theo a triumphant grin. \"We just found our first real clue,\" she said.", "Mrs. Okafor looked at the photograph again, and something strange crossed her face.", "\"Nora,\" she said quietly, \"your grandfather knew Ruth too. In fact, when they were children, Leo and Ruth were best friends. You never saw one without the other.\"", "Nora's mouth fell open. Grandpa had never said a single word about anyone named Ruth.", "Why not? And what else was he keeping secret?"],
+    bold: ["ordinary", "curious", "hesitated", "scanned", "muttered", "triumphant"],
+    quiz: [
+      { t: "mc", q: "Why did Grandpa send Nora to Mrs. Okafor?", o: ["She has the lighthouse key", "She knows more about the lighthouse than anyone", "She is Nora's teacher", "She saw the light too"], a: 1 },
+      { t: "mc", q: "What fell out of The Keepers of Pelican Point?", o: ["An old key", "A map", "A folded yellow note", "A photograph"], a: 2 },
+      { t: "order", q: "Put these events in order.", o: ["Nora meets Theo", "A yellow note falls out of the book", "Nora finds an envelope under the rocking chair", "Mrs. Okafor says Grandpa and Ruth were best friends"] },
+      { t: "prove", q: "Which sentence shows someone hid the envelope RECENTLY?", o: ["Its paint was cracked, and its arms were worn smooth.", "The tape looked new.", "Nobody's checked this out in years.", "On the back, someone had written: Ruth, 1974."], a: 1 },
+      { t: "mc", q: "\"She picked it up, then hesitated.\" Nora hesitated because:", o: ["she wasn't sure if the note was private", "she was in a hurry", "she couldn't read", "Theo told her to stop"], a: 0 },
+      { t: "mc", q: "What happened to Ruth's family when she was eleven?", o: ["They bought the lighthouse", "They moved away in a hurry", "They opened the library", "They went on a boat trip"], a: 1 }
+    ],
+    notebook: { prompt: "Should Nora ask Grandpa about Ruth, or keep investigating on her own? Why? Say your answer out loud first, then type it.", starter: "I think Nora should ___ because ___.", target: 30 },
+    clue: { icon: "card", title: "The Coded Card", text: "WKH NHB LV ZLWK WKH RZOV. Found with an old photo of a girl named Ruth, 1974." },
+    teaser: "Grandpa finally tells the truth about Ruth, and the secret code is cracked."
+  },
+  {
+    id: "w1d3", day: 3, weekday: "Wednesday", title: "Breaking the Code",
+    recap: "At the library Nora found a photo of a girl named Ruth and a card in secret code. Then she learned that Grandpa and Ruth were best friends.",
+    words: [
+      { w: "communicate", m: "to share information or ideas with someone", s: "com|mu|ni|cate" },
+      { w: "decode", m: "to turn a secret message back into plain words", s: "de|code" },
+      { w: "cipher", m: "a secret way of writing where each letter is changed by a rule", s: "ci|pher" },
+      { w: "scramble", m: "to hurry; also, to mix things up so they are hard to understand", s: "scram|ble" },
+      { w: "invisible", m: "not able to be seen", s: "in|vis|i|ble" },
+      { w: "reveal", m: "to show something that was hidden", s: "re|veal" }
+    ],
+    wordFill: [
+      { q: "Air is ___, but you can feel it when the wind blows.", a: "invisible" },
+      { q: "The magician pulled off the cloth to ___ a rabbit.", a: "reveal" },
+      { q: "Can you ___ this message? GRJ", a: "decode" },
+      { q: "We had to ___ to catch the bus.", a: "scramble" },
+      { q: "People ___ by talking, writing and even waving.", a: "communicate" },
+      { q: "We made up a ___ where A = 1, B = 2, C = 3.", a: "cipher" }
+    ],
+    grammar: {
+      title: "Adjectives",
+      rule: "An <b>adjective</b> describes a noun. It tells what kind, how many or which one: <i>a dusty book, two owls</i>. Add <b>-er</b> to compare two things and <b>-est</b> to compare three or more: <i>old, older, oldest</i>.",
+      items: [
+        { t: "mc", q: "Which word is the adjective? \"Nora found a secret message.\"", o: ["found", "secret", "message"], a: 1 },
+        { t: "mc", q: "Which word is the adjective? \"Faint letters appeared on the card.\"", o: ["Faint", "letters", "appeared"], a: 0 },
+        { t: "mc", q: "Compare three or more: dark \u2192", o: ["darker", "darkest", "more dark"], a: 1 },
+        { t: "mc", q: "Compare two: quick \u2192", o: ["quicker", "quickest", "quickly"], a: 0 },
+        { t: "mc", q: "Compare three or more: big \u2192", o: ["bigest", "biggest", "more big"], a: 1, hint: "Short words with one vowel double the last letter: big, bigger, biggest." }
+      ]
+    },
+    breaker: {
+      title: "Split between two consonants",
+      rule: "When <b>two consonants</b> sit between two vowels, <b>split between them</b>: <i>nap / kin, let / ter</i>. Keep buddy letters together: <b>ch, sh, th, ck, ph</b> never get split.",
+      words: ["nap|kin", "let|ter", "mes|sage", "dis|tress", "sig|nal", "win|dow", "fas|ter"]
+    },
+    passage: ["When Nora got home, Grandpa was in the kitchen, peeling potatoes. She laid the photograph and the coded card on the table in front of him.", "Grandpa stopped peeling. For a long time, he didn't say anything. He just looked at the girl with the binoculars.", "\"Ruth,\" he said at last, so quietly that Nora almost didn't hear. \"I haven't seen this face in fifty years.\"", "\"Mrs. Okafor said you were best friends,\" Nora said. \"Why didn't you ever tell me?\"", "Grandpa put down the potato peeler. \"Because it still makes me a little sad,\" he admitted. \"Ruth and I did everything together. We fished, we explored the cliffs, and we loved secret codes. We used to communicate with flashlights every night. Her bedroom was at the top of the lighthouse, and mine was right here, across the bay. Then one day her family moved away. She was gone before I could say goodbye.\"", "Nora's heart thumped. \"Grandpa, the flashes I saw. Three short, three long, three short. What does that mean?\"", "Grandpa's eyes widened. \"That's Morse code,\" he said. \"In Morse code, every letter is made of short and long signals, called dots and dashes. Three dots is S. Three dashes is O. So the message you saw was S-O-S.\"", "\"SOS,\" Nora repeated. \"Isn't that a call for help?\"", "\"It's the most famous distress signal in the world,\" Grandpa said. \"But Ruth and I used it a different way. To us, SOS meant See yOu Soon. It was how we said good night.\"", "Theo, who had come over after lunch, let out a long whistle. \"So someone up there is saying good night to you. Just like Ruth used to.\"", "Grandpa didn't answer. He picked up the coded card instead. \"Let's see if we can decode this,\" he said.", "He explained that there are two main ways to hide a message. A code replaces whole words with other words or symbols. A cipher changes each letter by following a rule. More than 2,000 years ago, a Roman leader named Julius Caesar protected his letters by shifting each letter three places forward in the alphabet. A became D, B became E, and so on. \"It's called a Caesar cipher,\" Grandpa said. \"It was Ruth's favorite.\"", "Nora wrote the alphabet across the top of a paper napkin. Then, letter by letter, she shifted each one back three places. W became T. K became H. H became E.", "\"T-H-E,\" Theo read over her shoulder. \"The!\"", "They worked faster and faster, scrambling to finish. When the last letter was done, Nora read the whole message out loud:", "\"THE KEY IS WITH THE OWLS.\"", "The kitchen went silent. \"Owls?\" Theo said. \"What owls?\"", "Grandpa leaned back in his chair. \"A family of barn owls lives at the very top of the lighthouse,\" he said. \"They've nested there for years. Ruth used to sit and watch them for hours.\"", "\"Then that's where the key is!\" Nora said.", "Grandpa held the card up to the window. \"Ruth loved one more trick,\" he said. \"Invisible ink. You write with lemon juice, and when it dries, you can't see a thing. But heat will reveal it. Only a grown-up should ever do this part.\"", "He switched on the stove and held the card high above the warm burner, careful not to let it get too close. Slowly, faint brown letters began to appear at the bottom of the card, where nothing had been before.", "Nora held her breath as the word grew darker and clearer.", "MIDNIGHT.", "Theo grabbed Nora's arm. \"Midnight what? Midnight where?\"", "Grandpa set the card down very gently. When he looked up, his eyes were shining.", "\"I think,\" he said, \"Ruth is trying to tell me something. And I think she's much closer than we know.\"", "Outside, the fog was beginning to roll in again. And far across the bay, the foghorn began to moan."],
+    bold: ["communicate", "decode", "cipher", "scrambling", "Invisible", "reveal"],
+    quiz: [
+      { t: "mc", q: "Why did Grandpa never tell Nora about Ruth?", o: ["They had a big fight", "It still makes him a little sad", "Ruth asked him to keep it secret", "He forgot about her"], a: 1 },
+      { t: "mc", q: "To Ruth and Leo, SOS meant:", o: ["Save Our Ship", "See yOu Soon", "Send Owls Soon", "Stop Or Stay"], a: 1 },
+      { t: "mc", q: "What is a cipher?", o: ["A light that flashes", "A secret way of writing where each letter changes by a rule", "A word that means the same as another", "A kind of lighthouse"], a: 1 },
+      { t: "text", q: "Your turn! Move each letter back 3 places in the alphabet to decode: IRJ", a: ["FOG"], hint: "I goes back to F. R goes back to O." },
+      { t: "prove", q: "Which sentence explains how invisible ink works?", o: ["Ruth loved one more trick.", "You write with lemon juice, and when it dries, you can't see a thing.", "Nora held her breath as the word grew darker and clearer.", "Grandpa set the card down very gently."], a: 1 },
+      { t: "mc", q: "What hidden word appeared on the card?", o: ["OWLS", "HELP", "MIDNIGHT", "RUTH"], a: 2 }
+    ],
+    notebook: { prompt: "Explain to a friend how to decode a Caesar cipher. Write 4 steps using First, Next, Then and Finally.", starter: "First, ___. Next, ___. Then, ___. Finally, ___.", target: 35 },
+    clue: { icon: "key", title: "The Decoded Message", text: "THE KEY IS WITH THE OWLS. And in invisible ink, one more word: MIDNIGHT." },
+    teaser: "Nora climbs to the top of the lighthouse to find the owls, and discovers she is not alone."
+  },
+  {
+    id: "w1d4", day: 4, weekday: "Thursday", title: "The Owls of the Lighthouse",
+    recap: "Grandpa told the truth about his old best friend Ruth. They cracked the code: THE KEY IS WITH THE OWLS. Then a hidden word appeared: MIDNIGHT.",
+    words: [
+      { w: "nocturnal", m: "awake and active at night", s: "noc|tur|nal" },
+      { w: "rotate", m: "to turn around a center point", s: "ro|tate" },
+      { w: "predator", m: "an animal that hunts other animals for food", s: "pred|a|tor" },
+      { w: "prey", m: "an animal that is hunted for food", s: "prey" },
+      { w: "swoop", m: "to fly down fast and smoothly", s: "swoop" },
+      { w: "adaptation", m: "a body part or behavior that helps a living thing survive", s: "ad|ap|ta|tion" }
+    ],
+    wordFill: [
+      { q: "A hawk hunting a rabbit is the ___.", a: "predator" },
+      { q: "A mouse running from an owl is the ___.", a: "prey" },
+      { q: "Bats are ___, so they sleep all day.", a: "nocturnal" },
+      { q: "The wheels of a bike ___ when you pedal.", a: "rotate" },
+      { q: "A duck's webbed feet are an ___ for swimming.", a: "adaptation" },
+      { q: "The eagle began to ___ down toward the lake.", a: "swoop" }
+    ],
+    grammar: {
+      title: "Adverbs",
+      rule: "An <b>adverb</b> describes a verb. It tells <b>how</b>, <b>when</b> or <b>where</b> something happens. How: <i>Grandpa added softly.</i> When: <i>They climbed today.</i> Where: <i>The footsteps stopped below.</i>",
+      items: [
+        { t: "mc", q: "Which word is the adverb? \"The owl blinked slowly.\"", o: ["owl", "blinked", "slowly"], a: 2 },
+        { t: "mc", q: "\"Ranger Diaz arrived early.\" Early tells:", o: ["how", "when", "where"], a: 1 },
+        { t: "mc", q: "\"The stairs wound upward.\" Upward tells:", o: ["how", "when", "where"], a: 2 },
+        { t: "mc", q: "Turn quiet into an adverb:", o: ["quietly", "quieter", "quietness"], a: 0 },
+        { t: "mc", q: "Which word is the adverb? \"Nora carefully slid the box out.\"", o: ["Nora", "carefully", "box"], a: 1 }
+      ]
+    },
+    breaker: {
+      title: "One consonant in the middle",
+      rule: "When <b>one consonant</b> sits between two vowels, first split <b>before</b> it. The vowel says its name: <i>si / lent, ti / ny</i>. If that doesn't sound like a real word, <b>flex</b>: split after the consonant: <i>lem / on</i>.",
+      words: ["si|lent", "ti|ny", "spi|ral", "lem|on", "sev|en", "noc|tur|nal", "pred|a|tor"]
+    },
+    passage: ["The next morning, Grandpa called his friend Ranger Diaz, who looked after the lighthouse for the state park. By ten o'clock, the four of them were standing at the bottom of the tall white tower. Ranger Diaz turned a big iron key, and the heavy door creaked open.", "\"We have to be quiet near the top,\" the ranger warned. \"The barn owls will be sleeping. Barn owls are nocturnal. They hunt at night and rest during the day.\"", "Inside, a spiral staircase wound up and up into the shadows. Nora counted the steps as they climbed. At step one hundred, her legs began to burn. At step one hundred and twenty, they reached a small room just below the lantern.", "There, on a wooden shelf in the corner, sat two fluffy white owls with heart-shaped faces. One of them opened its dark eyes and stared right at Nora. Then, without moving its body at all, it turned its head almost all the way around to look at Theo.", "\"Whoa,\" Theo breathed. \"How did it do that?\"", "\"Owls can rotate their heads about 270 degrees,\" Ranger Diaz whispered. \"That's three-quarters of a circle. Their eyes are shaped like tubes and held in place by bone, so an owl can't roll its eyes the way we can. To look around, it has to turn its whole head. Owls have fourteen bones in their necks. People only have seven.\"", "Nora studied the owl's face. It was round and flat, like a dish. \"Why is its face shaped like that?\"", "\"That's called a facial disc,\" the ranger said. \"It works like a satellite dish, gathering sound and sending it to the owl's ears. A barn owl's hearing is so sharp that it can catch a mouse in complete darkness, just by listening. Owls are predators. Mice, voles, and other small animals are their prey.\"", "\"Their feathers are special too,\" Grandpa added softly. \"The edges are soft and fringed, so air flows over them quietly. An owl can swoop down on a mouse without making a sound. Each of those features is an adaptation, a body part that helps an animal survive.\"", "Nora looked at the floor below the shelf. It was scattered with small gray lumps, like little balls of fur.", "\"Owl pellets,\" Ranger Diaz said. \"Owls swallow their prey whole and later cough up the bones and fur they can't digest. Scientists pull pellets apart to find out what owls eat.\"", "But Nora wasn't looking at the pellets anymore. She was looking at the dust.", "There were footprints in it. Fresh ones, small and narrow, like someone wearing soft shoes. They led from the stairs up the little ladder to the lantern room. And next to the ladder lay a tiny piece of candy wrapper, shiny and new.", "\"Someone's been up here,\" she whispered. \"Recently.\"", "Ranger Diaz frowned. \"That's not possible. I'm the only one with a key.\"", "Nora knelt beside the owl shelf. Behind the owls' nest, wedged into a crack in the wall, was a small tin box, painted blue and covered in rust. On the front hung a little lock with four letter dials instead of numbers.", "\"The key is with the owls,\" Theo said slowly. \"But this isn't a key. It's a lock!\"", "Nora carefully slid the box out, trying not to disturb the owls. It was heavy, and something inside it clinked. She turned one of the dials. A, B, C, D. Four letters. Thousands of possible words.", "Just then, from far below, came a loud BANG. The heavy iron door at the bottom of the lighthouse had slammed shut.", "Then came footsteps. Slow, careful footsteps, climbing the spiral stairs. Step after step after step, coming closer.", "The owl on the shelf turned its head toward the stairs and spread its wings.", "Ranger Diaz put a finger to his lips. \"Nobody else should be in here,\" he whispered. \"Nobody at all.\"", "Nora clutched the tin box to her chest. The footsteps came closer and closer, and then, just below them in the dark, they stopped."],
+    bold: ["nocturnal", "rotate", "predators", "prey", "swoop", "adaptation"],
+    quiz: [
+      { t: "mc", q: "Why did they need to be quiet near the top?", o: ["The stairs might break", "The barn owls are nocturnal and were sleeping", "Someone was listening", "Ranger Diaz had a headache"], a: 1 },
+      { t: "mc", q: "Why does an owl turn its whole head to look around?", o: ["Its eyes can't move", "Its neck is very short", "It can't hear well", "It is looking for mice"], a: 0 },
+      { t: "mc", q: "Which is an adaptation that helps owls hunt in the dark?", o: ["Bright, colorful feathers", "A loud hoot while hunting", "A facial disc that gathers sound", "Webbed feet"], a: 2 },
+      { t: "prove", q: "Which sentence shows someone had been in the lighthouse recently?", o: ["Inside, a spiral staircase wound up and up into the shadows.", "There were footprints in it. Fresh ones, small and narrow, like someone wearing soft shoes.", "It was scattered with small gray lumps, like little balls of fur.", "One of them opened its dark eyes and stared right at Nora."], a: 1 },
+      { t: "mc", q: "What did Nora find behind the owls' nest?", o: ["A silver key", "A small blue tin box with a letter lock", "A flashlight", "A map of the bay"], a: 1 },
+      { t: "mc", q: "Why was the BANG at the bottom so scary?", o: ["The lighthouse was falling", "Ranger Diaz said nobody else should be in there", "The owls flew away", "It was midnight"], a: 1 }
+    ],
+    notebook: { prompt: "What would you do if you heard footsteps coming up the stairs? Use at least one adverb, like slowly or quietly.", starter: "If I heard footsteps, I would ___. Then I would ___.", target: 30 },
+    clue: { icon: "box", title: "The Tin Box", text: "A small blue tin box, hidden behind the owls' nest. It has a lock with four letter dials." },
+    teaser: "Who is on the stairs? A chase, a clue, and a midnight message."
+  },
+  {
+    id: "w1d5", day: 5, weekday: "Friday", title: "Footsteps on the Stairs",
+    recap: "At the top of the lighthouse Nora found the barn owls, fresh footprints and a locked tin box. Then the door below slammed, and someone climbed toward them.",
+    words: [
+      { w: "tremble", m: "to shake a little, from fear, cold or excitement", s: "trem|ble" },
+      { w: "echo", m: "a sound that bounces back off walls so you hear it again", s: "ech|o" },
+      { w: "suspicious", m: "feeling that something is wrong or someone is hiding something", s: "sus|pi|cious" },
+      { w: "determined", m: "not giving up, even when something is hard", s: "de|ter|mined" },
+      { w: "flicker", m: "to shine on and off in an unsteady way", s: "flick|er" },
+      { w: "signal", m: "a sound, light or sign that sends a message", s: "sig|nal" }
+    ],
+    wordFill: [
+      { q: "The candle began to ___ in the wind.", a: "flicker" },
+      { q: "My legs began to ___ on the high diving board.", a: "tremble" },
+      { q: "When I shouted in the cave, I heard an ___.", a: "echo" },
+      { q: "The coach blew the whistle as a ___ to start.", a: "signal" },
+      { q: "Ben was ___ to finish the 1,000-piece puzzle.", a: "determined" },
+      { q: "The dog looked ___ when a stranger came to the door.", a: "suspicious" }
+    ],
+    grammar: {
+      title: "Pronouns",
+      rule: "A <b>pronoun</b> takes the place of a noun. <b>Subject pronouns</b> do the action: <i>I, you, he, she, it, we, they</i>. <b>Object pronouns</b> receive it: <i>me, you, him, her, it, us, them</i>.",
+      items: [
+        { t: "mc", q: "\"Nora and Theo tried to open the box.\" Replace Nora and Theo:", o: ["They", "Them", "Us"], a: 0 },
+        { t: "mc", q: "\"The light flashed at Grandpa and me.\" Replace Grandpa and me:", o: ["we", "us", "they"], a: 1 },
+        { t: "mc", q: "\"Ranger Diaz looked suspicious.\" Replace Ranger Diaz:", o: ["He", "Him", "They"], a: 0 },
+        { t: "mc", q: "Which sentence is correct?", o: ["Me and Theo watched the lighthouse.", "Theo and me watched the lighthouse.", "Theo and I watched the lighthouse."], a: 2, hint: "Take Theo away. Would you say \"me watched\" or \"I watched\"?" },
+        { t: "mc", q: "Which word is the pronoun? \"She raced down the stairs.\"", o: ["She", "raced", "stairs"], a: 0 }
+      ]
+    },
+    breaker: {
+      title: "Peel off the parts",
+      rule: "Many long words are a short word wearing extra parts. <b>Peel off</b> the prefix at the front (<i>re-, un-, dis-</i>) and the suffix at the end (<i>-ed, -ing, -ful, -ly</i>). Read the middle, then put the parts back.",
+      words: ["un|locked", "care|ful|ly", "re|turn|ing", "dis|ap|peared", "flick|er|ing", "sleep|o|ver"]
+    },
+    passage: ["For a moment, nobody moved. Nora could hear her own heartbeat. Her hands began to tremble around the little tin box.", "Then a voice floated up from the darkness below. It was soft and surprised, the voice of an older woman.", "\"Oh! Oh, my goodness.\"", "The footsteps hurried back down the stairs, much faster than they had come up. The sound began to echo off the stone walls, around and around the spiral, growing fainter and fainter.", "\"Wait!\" Nora called. She raced down the stairs, with Theo right behind her and Grandpa and Ranger Diaz behind him. Round and round they went until Nora felt dizzy. When they finally burst through the iron door at the bottom, the cold fog hit them like a wet blanket.", "Far down the cliff path, a figure in a long green coat was hurrying away. A silver braid swung across the person's back. Then the fog swallowed the figure completely.", "\"Who was that?\" Theo panted.", "Ranger Diaz looked suspicious. \"Whoever it was had a key to this door,\" he said. \"And there are only two keys in the world. I have one. The other one went missing fifty years ago.\"", "Grandpa didn't say anything. He was staring at something on the ground by the door. He bent down and picked it up. It was a page torn from a sketchbook, with a beautiful pencil drawing of two barn owls sitting side by side. In the bottom corner were two small letters: R.A.", "\"Ruth Abernathy,\" Nora whispered.", "Ranger Diaz let them take the tin box home for safekeeping. That afternoon, Nora, Theo, and Grandpa sat around the kitchen table and tried to open it. The lock had four dials, and each one could turn to any letter of the alphabet.", "\"Let's try RUTH,\" Theo said. Nora turned the dials. R-U-T-H. Nothing happened.", "\"OWLS,\" Nora said. O-W-L-S. The lock didn't budge.", "They tried BAYS, LAMP, HOME, and even LEOS. Nothing worked. Theo groaned and flopped his head onto the table. \"There are more than 450,000 ways to set four letters,\" he said. \"We'll be here until we're a hundred.\"", "But Nora was determined. \"The card said MIDNIGHT,\" she said. \"Maybe someone will send another message tonight. If we watch, maybe we'll learn something.\"", "So that night, Theo's grandmother let him stay for a sleepover. At half past eleven, Nora, Theo, and Grandpa put on their warmest coats and sat on the porch with a thermos of cocoa and Grandpa's big silver flashlight. The fog had cleared, and the sky was full of stars. Across the bay, the lighthouse stood dark against the sky.", "Eleven forty-five. Eleven fifty. Eleven fifty-five. Nora's eyes kept wanting to close.", "At exactly midnight, a light began to flicker at the top of the tower.", "Short, short, short. Long, long, long. Short, short, short.", "\"SOS,\" Nora breathed. \"See yOu Soon.\"", "Grandpa slowly raised his flashlight. His hand was shaking. He pressed the button: short, short, short. Long, long, long. Short, short, short. For the first time in fifty years, he answered the signal.", "The light across the bay went dark. Nora held her breath. Had they scared the signaler away?", "Then the light came back, flashing faster now, in a long pattern of dots and dashes. Grandpa grabbed a pencil and began writing letters on a napkin as fast as he could, his lips moving silently.", "When the light finally stopped, he looked down at what he had written. Nora leaned over his shoulder and read it aloud.", "\"BENCH. NOON. TOMORROW.\"", "Grandpa put down the pencil. \"Our bench,\" he said softly. \"There's an old wooden bench at the top of the cliff path. That's where Ruth and I used to meet every Saturday.\"", "\"So tomorrow at noon,\" Theo said, \"we finally find out who's been in the lighthouse.\"", "Grandpa nodded. But he didn't look excited. He looked nervous, like a boy about to see an old friend after a very long time.", "Nora looked at the tin box sitting on the kitchen table, still locked tight. Tomorrow, she would meet the mysterious R.A.", "And maybe, just maybe, she would finally learn the secret word."],
+    bold: ["tremble", "echo", "suspicious", "determined", "flicker", "signal"],
+    quiz: [
+      { t: "mc", q: "What did the person on the stairs look like?", o: ["A man in a red hat", "A woman in a long green coat with a silver braid", "A girl with binoculars", "A ranger in a uniform"], a: 1 },
+      { t: "mc", q: "Why was Ranger Diaz suspicious?", o: ["The person had a key, and the only other key went missing fifty years ago", "The person stole the tin box", "The owls were gone", "He saw a boat in the fog"], a: 0 },
+      { t: "mc", q: "What do the letters R.A. on the sketch stand for?", o: ["Ranger Alvarez", "Ruth Abernathy", "Really Amazing", "Rocky Area"], a: 1 },
+      { t: "mc", q: "Why did Theo say, \"We'll be here until we're a hundred\"?", o: ["The box was rusted shut", "There are more than 450,000 ways to set four letters", "Grandpa was very slow", "They were waiting for midnight"], a: 1 },
+      { t: "prove", q: "Which sentence shows that Grandpa answered the signal?", o: ["At exactly midnight, a light began to flicker at the top of the tower.", "For the first time in fifty years, he answered the signal.", "Nora's eyes kept wanting to close.", "The light across the bay went dark."], a: 1 },
+      { t: "mc", q: "What does BENCH. NOON. TOMORROW. mean?", o: ["Meet at the old bench at 12 o'clock tomorrow", "Go to bed at noon", "Buy a new bench tomorrow", "The bench is broken"], a: 0 }
+    ],
+    notebook: { prompt: "Story Starter: You open your front door and find a small locked box with your name on the lid in gold letters. Taped to the top is a note in secret code. What happens next? Write as much as you can!", starter: "", target: 60 },
+    clue: { icon: "owl", title: "The Owl Sketch", text: "A drawing of two barn owls, signed R.A. At midnight the lighthouse flashed: BENCH. NOON. TOMORROW." },
+    teaser: "Noon at the bench. Who is R.A.? And what is the secret word?"
+  },
+  {
+    id: "w1d6", day: 6, weekday: "Saturday", title: "The Girl in the Photograph",
+    recap: "A woman with a silver braid ran from the lighthouse and dropped a sketch signed R.A. At midnight the lighthouse flashed: BENCH. NOON. TOMORROW.",
+    words: [
+      { w: "familiar", m: "seeming known, like you've seen it before", s: "fa|mil|iar" },
+      { w: "recognize", m: "to know someone or something because you've seen it before", s: "rec|og|nize" },
+      { w: "confess", m: "to admit that you did something", s: "con|fess" },
+      { w: "apologize", m: "to say you are sorry", s: "a|pol|o|gize" },
+      { w: "astonished", m: "very, very surprised", s: "as|ton|ished" },
+      { w: "disappointment", m: "the sad feeling when something doesn't happen the way you hoped", s: "dis|ap|point|ment" }
+    ],
+    wordFill: [
+      { q: "\"I'm sorry I broke your pencil.\" That is how you ___.", a: "apologize" },
+      { q: "\"I took the last cookie. It was me.\" That is how you ___.", a: "confess" },
+      { q: "\"Wow! I can't believe it!\" She was ___.", a: "astonished" },
+      { q: "That song sounds ___, like one I've heard before.", a: "familiar" }
+    ],
+    grammar: {
+      title: "Possessive nouns",
+      rule: "A <b>possessive noun</b> shows that something belongs to someone. Add <b>'s</b> to one owner: <i>Ruth's key</i>. For a plural that already ends in s, add just <b>'</b>: <i>the owls' nest</i> (two owls).",
+      items: [
+        { t: "mc", q: "The sketchbook that belongs to Ruth:", o: ["Ruths sketchbook", "Ruth's sketchbook", "Ruths' sketchbook"], a: 1 },
+        { t: "mc", q: "The nest that belongs to the two owls:", o: ["the owl's nest", "the owls nest", "the owls' nest"], a: 2, hint: "Two owls = owls. It already ends in s, so add only '." },
+        { t: "mc", q: "The flashlight that belongs to Grandpa:", o: ["Grandpa's flashlight", "Grandpas flashlight", "Grandpas' flashlight"], a: 0 }
+      ]
+    },
+    breaker: {
+      title: "Words that end in -le",
+      rule: "When a word ends in a <b>consonant + le</b>, count back <b>three letters</b> from the end and split there: <i>trem / ble, lit / tle, ta / ble</i>.",
+      words: ["trem|ble", "lit|tle", "gen|tle", "ta|ble", "puz|zle", "can|dle"]
+    },
+    passage: ["On Saturday, Grandpa got ready as if he were going to a wedding. He ironed his good blue shirt. He combed his hair three times. He even polished his shoes, which Nora had never seen him do.", "\"Grandpa,\" she said, \"are you nervous?\"", "\"Me? Never,\" Grandpa said. Then he dropped his car keys for the second time.", "At a quarter to twelve, Grandpa, Nora, and Theo walked up the cliff path. The sun was out, and the bay sparkled below them. At the top of the hill stood an old wooden bench, its boards faded silver by the wind.", "Someone was already sitting there.", "It was a woman with a long silver braid, wearing a green coat. She had a sketchbook on her lap and was drawing the lighthouse. When she heard their footsteps, she looked up.", "For a long moment, nobody said anything at all.", "The woman's face looked strangely familiar to Nora, even though she had never seen her before. Then Nora realized why. It was the face of the girl in the photograph, only fifty years older. The same bright eyes. The same crooked smile.", "\"Leo?\" the woman said.", "\"Ruth,\" said Grandpa.", "Then Ruth stood up, and the two of them hugged like they would never let go. Nora and Theo looked at each other and grinned.", "When they all sat down on the bench, Ruth had a lot of explaining to do.", "\"I came back to Pelican Point two weeks ago,\" she said. \"I've lived far away my whole life, but I always missed this place. I wanted to find you, Leo. But I was afraid. It had been so long. I didn't know if you would even recognize me.\"", "\"So you made a treasure hunt,\" Nora said.", "Ruth laughed. \"I did. Just like the ones Leo and I used to make for each other when we were kids. I hid the note in our favorite library book, because Leo always went to the library on Saturdays. I thought he would find it.\" She looked at Nora. \"I never imagined his granddaughter would find it first.\"", "\"And the lights?\" Theo asked. \"How did you get into the lighthouse?\"", "Ruth looked a little guilty. \"I must confess something,\" she said. She reached into her coat pocket and pulled out an old iron key. \"When my family left in 1974, I accidentally took my father's spare key with me. I kept it for fifty years, and nobody ever changed the lock.\" She turned to Grandpa. \"I climbed up every night to flash our signal, hoping you would see it. I'm sorry I frightened everyone on the stairs. When I heard voices, I panicked and ran.\"", "\"You don't need to apologize,\" Grandpa said. \"But you might want to explain it to Ranger Diaz.\"", "Everyone laughed.", "Then Nora pulled the little blue tin box out of her backpack and set it on the bench. \"We found this behind the owls' nest,\" she said. \"But we can't open it. We tried everything.\"", "Ruth's eyes grew wide. \"My box!\" she cried. \"I hid that in 1974, the night before we moved away. I wanted Leo to find it someday. I put something very important inside. That's what my card meant. The key to everything was waiting with the owls.\"", "She looked astonished, then a little sad. \"I set the lock to a word that only Leo would know,\" she said. \"A word from a promise we made to each other.\"", "Everyone turned to Grandpa.", "Grandpa stared at the box. He rubbed his forehead. He closed his eyes. \"A promise,\" he murmured. \"A promise.\"", "Ruth waited. Theo waited. Nora waited, hardly daring to breathe.", "At last, Grandpa opened his eyes, and Nora's heart sank. He looked lost.", "\"I'm sorry, Ruth,\" he said quietly. \"It was so long ago. I can't remember.\"", "Ruth smiled gently, but Nora could see the disappointment in her eyes. She closed her sketchbook. \"Well,\" she said, \"maybe some secrets are meant to stay locked.\"", "Nora looked down at the box. Four letters. A promise. A word that only two best friends would know.", "Somewhere, in everything she had seen and heard this week, the answer was hiding. She was sure of it.", "And she had until tomorrow to find it."],
+    bold: ["familiar", "recognize", "confess", "apologize", "astonished", "disappointment"],
+    quiz: [
+      { t: "mc", q: "How did Grandpa act before going to the bench?", o: ["Calm and sleepy", "Nervous: he combed his hair three times and dropped his keys", "Angry and grumpy", "Bored"], a: 1 },
+      { t: "mc", q: "Why did Ruth make a treasure hunt instead of knocking on Grandpa's door?", o: ["She wanted to win a prize", "She was afraid Leo might not recognize her after so long", "She lost his address", "Ranger Diaz told her to"], a: 1 },
+      { t: "mc", q: "How did Ruth get into the locked lighthouse?", o: ["She climbed the wall", "She kept her father's spare key from 1974", "Ranger Diaz let her in", "The door was open"], a: 1 },
+      { t: "prove", q: "Which sentence shows Ruth was disappointed?", o: ["Everyone laughed.", "Ruth smiled gently, but Nora could see the disappointment in her eyes.", "Ruth's eyes grew wide.", "\"Leo?\" the woman said."], a: 1 },
+      { t: "mc", q: "What is the lock's secret word made from?", o: ["Ruth's birthday", "The owls' names", "A word from a promise Ruth and Leo made", "The name of the lighthouse"], a: 2 }
+    ],
+    notebook: { prompt: "Detective Guess: What do you think the four-letter secret word is? Look back at the clues from this week. Give one reason.", starter: "My guess is ___ because ___.", target: 15 },
+    fun: "Flashlight Morse code tonight: S = 3 short flashes, O = 3 long flashes. Send SOS (See yOu Soon!) to someone in your family.",
+    clue: { icon: "photo", title: "The Promise", text: "Ruth hid the tin box in 1974. The lock opens with a 4-letter word from a promise she and Leo made. Grandpa can't remember it." },
+    teaser: "The final chapter. Can Nora crack the lock?"
+  },
+  {
+    id: "w1d7", day: 7, weekday: "Sunday", title: "See You Soon",
+    recap: "Nora met Ruth, Grandpa's best friend from fifty years ago. Ruth's tin box opens with a word from a promise, but Grandpa can't remember it.",
+    words: [
+      { w: "combination", m: "the secret set of letters or numbers that opens a lock", s: "com|bi|na|tion" },
+      { w: "ceremony", m: "a special event held to celebrate something", s: "cer|e|mo|ny" },
+      { w: "beam", m: "a long, bright line of light", s: "beam" },
+      { w: "tradition", m: "something people do again and again, often every year", s: "tra|di|tion" },
+      { w: "reunite", m: "to bring people back together after time apart", s: "re|u|nite" },
+      { w: "cherish", m: "to love something and keep it close because it's special", s: "cher|ish" }
+    ],
+    wordFill: [
+      { q: "Eating pie on Thanksgiving is a family ___.", a: "tradition" },
+      { q: "I will always ___ the bracelet my grandma gave me.", a: "cherish" },
+      { q: "A ___ of sunlight came through the window.", a: "beam" },
+      { q: "Only Dad knows the ___ to the safe.", a: "combination" }
+    ],
+    grammar: {
+      title: "Week 1 checkpoint",
+      rule: "No new rule today. Show what you learned this week: nouns, verbs, adjectives, adverbs, pronouns and possessives.",
+      items: [
+        { t: "mc", q: "Which is a proper noun?", o: ["owl", "Ruth", "bench"], a: 1 },
+        { t: "mc", q: "Past tense of run:", o: ["runned", "ran", "runs"], a: 1 },
+        { t: "mc", q: "Which word is the adjective? \"The silver braid swung.\"", o: ["silver", "braid", "swung"], a: 0 },
+        { t: "mc", q: "Which word is the adverb? \"She whispered quietly.\"", o: ["She", "whispered", "quietly"], a: 2 },
+        { t: "mc", q: "\"Grandpa and Ruth hugged.\" Replace Grandpa and Ruth:", o: ["Them", "They", "Us"], a: 1 },
+        { t: "mc", q: "The key that belongs to Ruth:", o: ["Ruths key", "Ruth's key", "Ruths' key"], a: 1 }
+      ]
+    },
+    breaker: {
+      title: "-tion says \"shun\"",
+      rule: "The ending <b>-tion</b> always says <b>\"shun\"</b>: <i>tra / di / tion</i>. Today, use all your steps on big words: spot, peel, split, read, blend, check.",
+      words: ["tra|di|tion", "com|bi|na|tion", "cel|e|bra|tion", "in|for|ma|tion", "cer|e|mo|ny", "re|u|nit|ed"]
+    },
+    passage: ["Nora woke up early on Sunday with the same question buzzing in her head. What was the promise?", "She spread everything she had collected that week across the kitchen table. The old photograph. The yellow note. The coded card. Ruth's owl sketch. The napkin where Grandpa had written BENCH, NOON, TOMORROW. And in the middle of it all, the little blue tin box with its four-letter lock.", "\"Think like a detective,\" she told herself. \"Go back to the beginning.\"", "She thought about Monday night, when she first saw the flashes from her window. Short, short, short. Long, long, long. Short, short, short.", "She thought about Wednesday, when Grandpa explained what the flashes meant. SOS. Not a call for help. A secret message between two best friends. A way of saying good night.", "See yOu Soon.", "Nora sat straight up. See you soon. It wasn't just a goodnight message. It was a promise. A promise that they would see each other again.", "S-O-O-N. Four letters.", "\"Grandpa!\" she shouted. \"Call Ruth! Call Theo! Call everybody!\"", "An hour later, everyone was crowded around the kitchen table: Grandpa, Ruth, Theo, Mrs. Okafor, and even Ranger Diaz, who had come to hear the end of the story. Nora's fingers shook as she turned the dials to set the combination. S. O. O. N.", "Click.", "The lock fell open.", "Nobody spoke. Ruth put her hand over her mouth. Grandpa leaned forward. Slowly, Nora lifted the lid.", "Inside the box were three things. The first was a letter, folded small and yellow with age, addressed in a child's handwriting: To Leo. The second was a small wooden owl, carved by hand and snapped neatly into two halves. Only one half was in the box. The third was a brass key with a paper tag tied to it. The tag said: LANTERN ROOM.", "Ruth picked up the letter and handed it to Grandpa. \"I wrote this the night before I left,\" she said. \"I couldn't find you to say goodbye, so I hid it where only you would look.\"", "Grandpa unfolded the letter and read it aloud, his voice soft.", "\"Dear Leo. My dad says we have to move far away. I don't want to go. I am leaving you half of our owl, and I am keeping the other half. Someday I will come back, and we will put it together again. That is a promise. See you soon. Your friend, Ruth.\"", "Mrs. Okafor sniffled and dug a tissue out of her sweater. Even Ranger Diaz cleared his throat.", "Ruth reached into her pocket and pulled out something small. It was the other half of the wooden owl. She had kept it for fifty years. Grandpa held up his half from the box, and the two pieces fit together perfectly.", "\"Promise kept,\" Ruth whispered.", "That evening, the whole town gathered at the bottom of the lighthouse. Ranger Diaz had made a few phone calls, and the city had agreed to hold a special ceremony. For one night only, the Pelican Point Lighthouse would shine again.", "Ruth and Grandpa climbed the spiral stairs together, all one hundred and twenty steps, with Nora and Theo right behind them. At the top, Ruth turned the brass key in the lantern room door. Inside stood the great glass lamp, dusty but beautiful.", "Ranger Diaz flipped a switch.", "A brilliant beam of light swept out across the bay, over the dark water, over the boats, over Grandpa's little blue cottage. Down below, the crowd cheered. Two barn owls swooped silently past the window, out into the night to hunt.", "\"Let's make it a tradition,\" Ruth said. \"Every year, on this night, the lighthouse shines.\"", "\"Every year,\" Grandpa agreed. After fifty years, two old friends were reunited, and Nora knew they would cherish this night forever.", "Before bed, Nora wrote a long letter to her cousin Maya, who lived in another city and loved mysteries even more than Nora did. She told Maya everything: the flashes, the code, the owls, the box. At the end, she added one piece of advice she had learned the hard way.", "A clue is not the same as proof. Always look for more evidence.", "Nora didn't know it yet, but at Maya's school, something was about to vanish. And Maya was going to need every word of that advice."],
+    bold: ["combination", "ceremony", "beam", "tradition", "reunited", "cherish"],
+    quiz: [
+      { t: "mc", q: "What was the lock's combination?", o: ["OWLS", "SOON", "RUTH", "HOME"], a: 1 },
+      { t: "mc", q: "How did Nora figure it out?", o: ["Ruth told her", "She remembered that SOS meant See yOu Soon, a promise", "She tried every word", "Theo guessed it"], a: 1 },
+      { t: "mc", q: "Which thing was NOT inside the box?", o: ["A letter to Leo", "Half of a wooden owl", "A brass key", "A map"], a: 3 },
+      { t: "prove", q: "Which sentence shows the promise was finally kept?", o: ["Mrs. Okafor sniffled and dug a tissue out of her sweater.", "\"Promise kept,\" Ruth whispered.", "Ranger Diaz flipped a switch.", "The lock fell open."], a: 1 },
+      { t: "mc", q: "What is the big lesson (theme) of The Lighthouse Code?", o: ["Lighthouses are dangerous", "True friendship can last a very long time", "Never go fishing in fog", "Owls are the best birds"], a: 1 }
+    ],
+    notebook: { prompt: "Write a short letter from Grandpa to Ruth, the night after the ceremony. Use at least 2 words you learned this week.", starter: "Dear Ruth, ___. Your friend, Leo", target: 30 },
+    clue: { icon: "heart", title: "Case Closed!", text: "The combination was SOON. Two halves of a wooden owl, together again after fifty years." },
+    teaser: "Next: Nora's cousin Maya starts her own case. Something has vanished from Room 12..."
+  }
+  ]
+};
+
+</script>
+<script>
+{
+// ---------- basics ----------
+const CH = window.COURSE.chapters;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+const weekKey = (iso) => "w" + Math.floor(dayDiff("2026-01-04", iso) / 7);
+const words = (t) => (String(t).trim().match(/[A-Za-z0-9'’-]+/g) || []).length;
+const shuffle = (a, seed) => { const r = a.slice(); let s = seed || 7; for (let i = r.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+const STEPS = [["recap", "Story so far"], ["words", "Words to Know"], ["grammar", "Grammar"], ["breaker", "Word Breaker"], ["read", "Read the chapter"], ["quiz", "Detective Quiz"], ["notebook", "Notebook"], ["done", "Case notes"]];
+const RANKS = [[0, "Rookie"], [100, "Junior Detective"], [250, "Detective"], [450, "Senior Detective"], [700, "Chief Inspector"]];
+const DEFAULT_REWARDS = [
+  { id: "r1", name: "Choose dinner tonight", cost: 5, icon: "pizza", note: "You pick what the family eats." },
+  { id: "r2", name: "Stay up 30 minutes late", cost: 4, icon: "moon", note: "One extra half hour on a weekend night." },
+  { id: "r3", name: "Ice cream trip", cost: 6, icon: "icecream", note: "Any flavor, any toppings." },
+  { id: "r4", name: "Movie night, you pick", cost: 8, icon: "film", note: "Popcorn included." },
+  { id: "r5", name: "Play date with a friend", cost: 10, icon: "friends", note: "Invite a friend over, or go to theirs." },
+  { id: "r6", name: "Bookstore trip", cost: 12, icon: "book", note: "Pick a new book to keep." },
+  { id: "r7", name: "Outing of your choice", cost: 15, icon: "map", note: "Zoo, park, museum, beach: you decide." },
+  { id: "r8", name: "A gift of your choice", cost: 20, icon: "gift", note: "Something special you've been wishing for." }
+];
+const BADGES = [
+  ["first", "First Clue", "Finished chapter 1"],
+  ["code", "Code Breaker", "Cracked the Caesar cipher"],
+  ["owl", "Owl Expert", "Climbed the lighthouse"],
+  ["sharp", "Sharp Eye", "3 \"prove it\" answers right on the first try"],
+  ["streak3", "3-Day Streak", "Three days in a row"],
+  ["streak7", "7-Day Streak", "A whole week in a row"],
+  ["writer", "Star Writer", "3 notebook entries approved"],
+  ["case1", "Case Closed", "Solved The Lighthouse Code (+3 bonus stars)"]
+];
+
+function fresh() {
+  return { v: 1, pin: null, ch: {}, xp: 0, spent: 0, goal: "r5", rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), claims: [], streak: { count: 0, last: null, grace: null }, override: null, starMark: 80, badges: {}, sharp: 0 };
+}
+let S = fresh();
+let U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "writing", big: false };
+let loaded = false, store = "none", dbDoc = null, saveTimer = null, saving = false, again = false;
+
+// ---------- icons ----------
+const STAR = (on = true, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on ? "#ffc23c" : "none"}" stroke="${on ? "#d99a10" : "currentColor"}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const ICONS = {
+  flame: '<path d="M12 22c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 4 4 4 6 1-1 2-2 2-4 3 3 4 6 4 8 0 4-3 7-7 7z" fill="#ff7b39"/><path d="M12 22c-2 0-3.5-1.5-3.5-3.5S12 14 12 14s3.5 2.5 3.5 4.5S14 22 12 22z" fill="#ffc23c"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.5" fill="none"/>',
+  spk: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 010 8M18.5 5.5a8.5 8.5 0 010 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  gift: '<rect x="3" y="10" width="18" height="11" rx="2" fill="#e85a43"/><rect x="2" y="7" width="20" height="5" rx="1.5" fill="#ff7b63"/><rect x="10.5" y="7" width="3" height="14" fill="#ffc23c"/><path d="M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z" fill="#ffc23c"/>',
+  pizza: '<path d="M12 3L2.5 19.5Q12 23 21.5 19.5z" fill="#ffc23c"/><path d="M2.5 19.5Q12 23 21.5 19.5" stroke="#c97a2b" stroke-width="2.5" fill="none"/><circle cx="12" cy="10" r="1.8" fill="#e85a43"/><circle cx="9" cy="15" r="1.8" fill="#e85a43"/><circle cx="15" cy="16" r="1.8" fill="#e85a43"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z" fill="#ffc23c"/><circle cx="17" cy="5" r="1" fill="#ffc23c"/><circle cx="20" cy="9" r=".8" fill="#ffc23c"/>',
+  icecream: '<path d="M7 11l5 11 5-11z" fill="#d99a5b"/><circle cx="9" cy="9" r="4" fill="#ff9fb3"/><circle cx="15" cy="9" r="4" fill="#fff1c7"/><circle cx="12" cy="5.5" r="4" fill="#8fd3c8"/>',
+  film: '<rect x="3" y="6" width="18" height="13" rx="2" fill="#0d5c63"/><path d="M3 9h18M3 16h18" stroke="#fff" stroke-width="1"/><path d="M10 10.5v4l3.5-2z" fill="#ffc23c"/><path d="M5 3l3 3M10 3l2 3M15 3l1 3" stroke="#e85a43" stroke-width="2"/>',
+  friends: '<circle cx="8" cy="8" r="3.5" fill="#e85a43"/><circle cx="16" cy="8" r="3.5" fill="#0d5c63"/><path d="M2 20c0-4 3-6.5 6-6.5s6 2.5 6 6.5z" fill="#e85a43"/><path d="M10 20c0-4 3-6.5 6-6.5s6 2.5 6 6.5z" fill="#0d5c63"/>',
+  book: '<path d="M3 5c3-1 6-1 9 1v15c-3-2-6-2-9-1z" fill="#0d5c63"/><path d="M21 5c-3-1-6-1-9 1v15c3-2 6-2 9-1z" fill="#5fc2c4"/>',
+  map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#8fd3c8"/><path d="M9 4v14M15 6v14" stroke="#0d5c63" stroke-width="1.5"/><path d="M17.5 9.5a2 2 0 10-4 0c0 1.5 2 3.5 2 3.5s2-2 2-3.5z" fill="#e85a43"/>',
+  flash: '<rect x="9" y="3" width="6" height="15" rx="2" fill="#5b706e"/><circle cx="12" cy="4" r="3" fill="#ffc23c"/><path d="M5 2l3 2M19 2l-3 2M12 0v-1" stroke="#ffc23c" stroke-width="2"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2" fill="#fff" stroke="#5b706e"/><path d="M5 10h14M5 14h9" stroke="#0d5c63" stroke-width="2"/>',
+  key: '<circle cx="7" cy="12" r="4" fill="none" stroke="#d99a10" stroke-width="3"/><path d="M11 12h10M17 12v4M20 12v3" stroke="#d99a10" stroke-width="3"/>',
+  box: '<rect x="3" y="8" width="18" height="12" rx="2" fill="#3c7ec4"/><rect x="2" y="6" width="20" height="4" rx="1" fill="#5b9ad8"/><rect x="8" y="12" width="8" height="4" rx="1" fill="#ffc23c"/>',
+  owl: '<ellipse cx="12" cy="14" rx="7" ry="8" fill="#d9b48a"/><path d="M5 9c2-3 5-3 7-1 2-2 5-2 7 1-1 4-4 5-7 5s-6-1-7-5z" fill="#fff5e6"/><circle cx="9" cy="10" r="1.6" fill="#16302f"/><circle cx="15" cy="10" r="1.6" fill="#16302f"/><path d="M12 12l-1 2h2z" fill="#e85a43"/>',
+  photo: '<rect x="3" y="4" width="18" height="16" rx="1" fill="#fff" stroke="#5b706e"/><rect x="5" y="6" width="14" height="10" fill="#8fd3c8"/><path d="M10 16V9h4v7" fill="#fff"/>',
+  heart: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z" fill="#e85a43"/>',
+  check: '<path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  medal: '<path d="M8 2h3l1 6-3 1zM16 2h-3l-1 6 3 1z" fill="#e85a43"/><circle cx="12" cy="15" r="6" fill="#ffc23c"/><circle cx="12" cy="15" r="3.5" fill="none" stroke="#d99a10" stroke-width="1.5"/>'
+};
+const icon = (n, s = 24, extra = "") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${ICONS[n] || ICONS.gift}</svg>`;
+const ICON_CHOICES = ["gift", "pizza", "moon", "icecream", "film", "friends", "book", "map", "heart", "medal"];
+const LIGHTHOUSE = `<svg class="lh" viewBox="0 0 190 220" width="190" height="220" aria-hidden="true">
+  <path class="beam" d="M95 58 L200 20 L200 96 Z" fill="#fff6c9" opacity=".55"/>
+  <path class="beam" d="M95 58 L-10 20 L-10 96 Z" fill="#fff6c9" opacity=".35"/>
+  <path d="M0 200 Q50 180 95 196 T190 192 V220 H0z" fill="#0a4248"/>
+  <path d="M72 196 L80 70 H110 L118 196z" fill="#fff"/>
+  <path d="M77 120 H113 M75 160 H115" stroke="#e85a43" stroke-width="14"/>
+  <rect x="78" y="44" width="34" height="26" rx="3" fill="#ffc23c"/>
+  <path d="M72 44 H118 L95 22z" fill="#e85a43"/>
+  <rect x="76" y="68" width="38" height="6" fill="#16302f"/>
+  <circle cx="150" cy="40" r="3" fill="#fff"/><circle cx="30" cy="30" r="2" fill="#fff"/><circle cx="170" cy="110" r="2" fill="#fff"/>
+</svg>`;
+
+// ---------- speech ----------
+let tts = null;
+async function say(text) {
+  if (tts) { try { await tts.speak(text, { rate: 0.85, language: "en" }); return; } catch (e) { if (e && e.code === "not_granted") tts = null; else return; } }
+  try { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.85; u.lang = "en-US"; speechSynthesis.speak(u); } } catch (e) {}
+}
+const chunksText = (split) => split.split("|").join(". ") + ". " + split.split("|").join("");
+
+// ---------- storage ----------
+const LKEY = "detective-academy-v1";
+function local(get, val) { try { if (get) return JSON.parse(localStorage.getItem(LKEY) || "null"); localStorage.setItem(LKEY, JSON.stringify(val)); } catch (e) { return null; } }
+function merge(d) { const f = fresh(); return { ...f, ...d, streak: { ...f.streak, ...(d.streak || {}) }, rewards: Array.isArray(d.rewards) && d.rewards.length ? d.rewards : f.rewards }; }
+function save() {
+  if (!loaded) return;
+  local(false, S);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+async function flush() {
+  if (!dbDoc) return;
+  if (saving) { again = true; return; }
+  saving = true;
+  try { await dbDoc.set(JSON.parse(JSON.stringify(S))); } catch (e) { toast("Couldn't save just now. Trying again soon."); }
+  saving = false;
+  if (again) { again = false; flush(); }
+}
+async function boot() {
+  const timer = setTimeout(() => { if (!loaded) useLocal("on this computer"); }, 10000);
+  try {
+    const cl = self.claude;
+    const db = cl && cl.use ? await cl.use("db") : null;
+    const user = cl && cl.use ? await cl.use("user") : null;
+    if (cl && cl.use) cl.use("tts").then((t) => { tts = t; if (!t && !("speechSynthesis" in window)) document.body.classList.add("no-tts"); }).catch(() => {});
+    if (db && user && !loaded) {
+      const id = await user.id();
+      dbDoc = db.doc("data/users/" + id + "/state");
+      let snap = await dbDoc.get();
+      if (!snap.exists && snap.metadata && snap.metadata.fromCache) { await new Promise((r) => setTimeout(r, 2000)); snap = await dbDoc.get(); }
+      if (loaded) return;
+      clearTimeout(timer);
+      if (snap.exists) S = merge(snap.data());
+      else { const l = local(true); if (l) S = merge(l); }
+      store = "cloud"; loaded = true; render();
+      if (!snap.exists && local(true)) flush();
+      return;
+    }
+  } catch (e) {}
+  clearTimeout(timer);
+  if (!loaded) useLocal("on this computer");
+}
+function useLocal(msg) { const l = local(true); if (l) S = merge(l); store = msg; loaded = true; render(); }
+
+// ---------- derived ----------
+const rec = (id) => (S.ch[id] = S.ch[id] || { step: 0, done: false, sk: {} });
+const peek = (id) => S.ch[id] || { step: 0, done: false, sk: {} };
+function starsFor(id) { const r = peek(id); if (!r.done) return 0; return 1 + ((r.quizFirst ?? 0) >= S.starMark ? 1 : 0) + (r.writing && r.writing.status === "approved" ? 1 : 0); }
+function totalStars() { return CH.reduce((a, c) => a + starsFor(c.id), 0) + (S.badges.case1 ? 3 : 0); }
+const avail = () => totalStars() - S.spent;
+function unlocked(i) {
+  if (i === 0) return true;
+  const p = peek(CH[i - 1].id);
+  if (!p.done) return false;
+  return dayDiff(p.doneDate, today()) >= 1 || S.override === CH[i].id || peek(CH[i].id).step > 0;
+}
+function currentIdx() { const i = CH.findIndex((c) => !peek(c.id).done); return i < 0 ? CH.length : i; }
+function streakNow() { const s = S.streak; if (!s.last) return 0; const d = dayDiff(s.last, today()); if (d <= 1) return s.count; if (d === 2 && s.grace !== weekKey(today())) return s.count; return 0; }
+function rank() { let r = RANKS[0]; for (const x of RANKS) if (S.xp >= x[0]) r = x; const n = RANKS.find((x) => x[0] > S.xp); return { name: r[1], next: n }; }
+function goalReward() { return S.rewards.find((r) => r.id === S.goal) || S.rewards[0]; }
+function addXP(n) { S.xp += n; }
+function checkBadges() {
+  const have = (k) => S.badges[k];
+  const earn = (k) => { if (!have(k)) { S.badges[k] = today(); const b = BADGES.find((x) => x[0] === k); toast("New badge: " + b[1] + "!"); } };
+  if (peek("w1d1").done) earn("first");
+  if (peek("w1d3").done) earn("code");
+  if (peek("w1d4").done) earn("owl");
+  if (S.sharp >= 3) earn("sharp");
+  if (S.streak.count >= 3) earn("streak3");
+  if (S.streak.count >= 7) earn("streak7");
+  if (CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "approved").length >= 3) earn("writer");
+  if (peek("w1d7").done) earn("case1");
+}
+function bumpStreak() {
+  const s = S.streak, t = today();
+  if (s.last === t) return;
+  const d = s.last ? dayDiff(s.last, t) : 99;
+  if (d === 1) s.count += 1;
+  else if (d === 2 && s.grace !== weekKey(t)) { s.count += 1; s.grace = weekKey(t); }
+  else s.count = 1;
+  s.last = t;
+}
+function untilMidnight() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); const h = Math.floor((m - n) / 36e5), mi = Math.floor(((m - n) % 36e5) / 6e4); return h + "h " + mi + "m"; }
+
+// ---------- splits dictionary ----------
+const SPLITS = {};
+for (const c of CH) { for (const w of c.words) SPLITS[w.w.toLowerCase()] = w.s; for (const b of c.breaker.words) SPLITS[b.replace(/\|/g, "").toLowerCase()] = b; }
+const EXTRA = { lighthouse: "light|house", grandpa: "grand|pa", together: "to|geth|er", remember: "re|mem|ber", library: "li|brar|y", photograph: "pho|to|graph", envelope: "en|ve|lope", binoculars: "bi|noc|u|lars", flashlight: "flash|light", whispered: "whis|pered", staircase: "stair|case", everybody: "ev|ery|bod|y", sketchbook: "sketch|book", afternoon: "af|ter|noon", foghorn: "fog|horn", thermos: "ther|mos", pelican: "pel|i|can", abernathy: "ab|er|nath|y", morse: "morse", disappeared: "dis|ap|peared", beautiful: "beau|ti|ful", wooden: "wood|en", midnight: "mid|night", combination: "com|bi|na|tion", brilliant: "bril|liant", reunited: "re|u|nit|ed", predators: "pred|a|tors", adaptation: "ad|ap|ta|tion", scrambling: "scram|bling", hesitated: "hes|i|tat|ed", scanned: "scanned", muttered: "mut|tered", peered: "peered", spiral: "spi|ral", ranger: "ran|ger", accidentally: "ac|ci|den|tal|ly", apologize: "a|pol|o|gize", disappointment: "dis|ap|point|ment" };
+Object.assign(SPLITS, EXTRA);
+
+// ---------- rendering ----------
+function chips() {
+  const r = rank();
+  $("#chips").innerHTML = `<span class="chip" title="Stars to spend">${STAR(true, 20)} ${avail()}</span><span class="chip" title="Day streak">${icon("flame", 20)} ${streakNow()}</span><span class="chip" title="Rank">${esc(r.name)}</span>`;
+  document.querySelectorAll(".nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.v === U.view || (U.view === "play" && b.dataset.v === "home") ? "page" : "false"));
+}
+function render() {
+  if (!loaded) return;
+  chips();
+  hidePop();
+  const v = U.view;
+  $("#view").innerHTML = v === "play" ? viewPlay() : v === "board" ? viewBoard() : v === "chest" ? viewChest() : v === "parent" ? viewParent() : viewHome();
+  if (v === "play") afterPlay();
+  try { self.claude?.hot?.snapshot?.(() => ({ view: U.view, idx: U.idx, step: U.step })); } catch (e) {}
+}
+
+function viewHome() {
+  const i = currentIdx();
+  let hero;
+  if (i >= CH.length) {
+    hero = `<div class="kicker">Week 1 complete</div><h1>Case closed!</h1><p>You solved <b>The Lighthouse Code</b> in seven days. Week 2, <i>The Vanishing Trophy</i>, is on its way.</p><button class="btn" data-act="go" data-v="board">See your Case Board</button>`;
+  } else if (unlocked(i)) {
+    const c = CH[i], r = peek(c.id);
+    hero = `<div class="kicker">Today's chapter \u00b7 Day ${c.day} of 14 \u00b7 ${c.weekday}</div><h1>${esc(c.title)}</h1><p>${i === 0 ? "A light is blinking in a lighthouse that has been dark for thirty years. Who is up there?" : esc(CH[i - 1].teaser)}</p><button class="btn" data-act="open" data-i="${i}">${r.step > 0 ? "Keep going" : "Start chapter " + c.day}</button>`;
+  } else {
+    hero = `<div class="kicker">Great work today!</div><h1>Chapter ${CH[i].day} unlocks tomorrow</h1><p>Next time: ${esc(CH[i - 1].teaser)}</p><p class="small">Unlocks in about ${untilMidnight()}. Detectives solve one chapter a day.</p><button class="btn2" data-act="open" data-i="${i - 1}">Read today's chapter again</button>`;
+  }
+  const g = goalReward(), have = avail(), need = Math.max(0, g.cost - have), pct = Math.min(100, Math.round((have / g.cost) * 100));
+  const returned = CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "returned");
+  const path = CH.map((c, k) => {
+    const r = peek(c.id), st = starsFor(c.id), now = k === i && unlocked(k);
+    return `<button class="node ${r.done ? "done" : ""} ${now ? "now" : ""}" ${r.done || now ? `data-act="open" data-i="${k}"` : "disabled"} aria-label="Chapter ${c.day}: ${esc(c.title)}">
+      <span class="dot">${r.done || now ? c.day : icon("lock", 20, 'style="color:var(--soft)"')}</span>
+      <span>${c.weekday.slice(0, 3)}</span>
+      <span class="stars">${[0, 1, 2].map((n) => STAR(n < st, 14)).join("")}</span></button>`;
+  }).join("");
+  const done = CH.filter((c) => peek(c.id).done).length;
+  return `<div class="grid2">
+    <section class="hero">${"<div>" + hero + "</div>"}${LIGHTHOUSE}</section>
+    <section class="card goal">
+      <h2>Working toward</h2>
+      <div style="display:flex;gap:14px;align-items:center"><div class="ico">${icon(g.icon, 60)}</div><div><h3 style="font-size:26px">${esc(g.name)}</h3><div class="muted small">${esc(g.note || "")}</div></div></div>
+      <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+      <div><b>${have} of ${g.cost} stars.</b> ${need ? `${need} more to go, about ${Math.ceil(need / 2.5)} more chapter${Math.ceil(need / 2.5) === 1 ? "" : "s"}!` : "You can claim it now!"}</div>
+      <div class="actions" style="margin-top:0"><button class="btn2" data-act="go" data-v="chest">${need ? "Change my goal" : "Claim it in the Treasure Chest"}</button></div>
+    </section>
+  </div>
+  ${returned.length ? `<div class="note sec"><b>A note from your grown-up:</b> ${esc(returned[0].writing.note || "Please take another look at your notebook.")} <button class="btn2" data-act="rewrite" data-id="${returned[0].id}">Fix my notebook</button></div>` : ""}
+  <section class="card sec"><h2>The Lighthouse Code</h2>
+    <div class="muted small">Milestone 1 \u00b7 ${done} of 14 days done</div>
+    <div class="bar" style="margin-top:8px"><i style="width:${(done / 14) * 100}%"></i></div>
+    <div class="path">${path}</div></section>
+  <section class="card sec"><h2>Badges</h2><div class="badges">${BADGES.map((b) => `<span class="badge ${S.badges[b[0]] ? "" : "off"}" title="${esc(b[2])}">${icon("medal", 28)} ${esc(b[1])}</span>`).join("")}</div>
+  <p class="small muted">${rankLine()}</p></section>`;
+}
+function rankLine() { const r = rank(); return `Rank: <b>${esc(r.name)}</b> \u00b7 ${S.xp} XP${r.next ? ` \u00b7 ${r.next[0] - S.xp} XP to ${r.next[1]}` : ""} \u00b7 Saved: ${store === "cloud" ? "in your Claude account" : esc(store)}`; }
+
+function viewBoard() {
+  return `<h1>Case Board</h1><p class="muted">Every chapter you finish pins a new clue to your board.</p><div class="boardgrid">` + CH.map((c) => {
+    const d = peek(c.id).done;
+    return d ? `<div class="clue">${icon(c.clue.icon, 64)}<div><div class="small muted">Day ${c.day}</div><h3>${esc(c.clue.title)}</h3><div>${esc(c.clue.text)}</div></div></div>`
+             : `<div class="clue lock">${icon("lock", 48, 'style="color:var(--soft)"')}<div><div class="small muted">Day ${c.day}</div><h3>Locked clue</h3><div class="muted">Finish chapter ${c.day} to reveal it.</div></div></div>`;
+  }).join("") + `</div>`;
+}
+
+function viewChest() {
+  const have = avail();
+  const pend = S.claims.filter((c) => c.status === "pending");
+  const hist = S.claims.filter((c) => c.status !== "pending").slice(-6).reverse();
+  return `<h1>Treasure Chest</h1><p style="font-size:20px">You have <b>${have}</b> ${STAR(true, 22)} to spend. Pick a goal, then keep solving chapters to fill it up!</p>
+  <p class="small muted">Each chapter earns up to 3 stars: 1 for finishing, 1 for a great first-try quiz, and 1 when a grown-up approves your notebook.</p>
+  ${pend.length ? `<div class="note" style="margin-bottom:16px"><b>Waiting for a grown-up:</b> ${pend.map((p) => esc((S.rewards.find((r) => r.id === p.rid) || {}).name || "Reward")).join(", ")}</div>` : ""}
+  <div class="chest">` + S.rewards.map((r) => {
+    const pct = Math.min(100, Math.round((have / r.cost) * 100)), isGoal = r.id === S.goal, can = have >= r.cost, waiting = pend.some((p) => p.rid === r.id);
+    return `<div class="card rw ${isGoal ? "goalon" : ""}"><div class="ico">${icon(r.icon, 66)}</div><h3 style="font-size:24px">${esc(r.name)}</h3><div class="muted small">${esc(r.note || "")}</div>
+      <div class="cost">${STAR(true, 22)} ${r.cost}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="actions" style="margin-top:4px">${isGoal ? `<span class="badge">${icon("check", 18)} My goal</span>` : `<button class="btn2" data-act="goal" data-id="${esc(r.id)}">Make this my goal</button>`}
+      ${waiting ? `<span class="small muted">Asked!</span>` : can ? `<button class="btn" data-act="claim" data-id="${esc(r.id)}">Claim it!</button>` : `<span class="small muted">${r.cost - have} more</span>`}</div></div>`;
+  }).join("") + `</div>
+  ${hist.length ? `<section class="card sec"><h2>Rewards so far</h2><ul>${hist.map((h) => `<li>${esc((S.rewards.find((r) => r.id === h.rid) || {}).name || "Reward")}: ${h.status === "approved" ? "enjoyed!" : "not this time"} (${esc(h.date)})</li>`).join("")}</ul></section>` : ""}`;
+}
+
+// ---------- player ----------
+function viewPlay() {
+  const c = CH[U.idx], r = rec(c.id), step = STEPS[U.step][0];
+  const side = STEPS.map((s, k) => `<div class="${k === U.step ? "on" : ""} ${k < r.step || r.done ? "ok" : ""}"><b>${k < r.step || r.done ? icon("check", 14) : k + 1}</b>${s[1]}</div>`).join("");
+  return `<div class="player"><aside class="steps" aria-label="Chapter steps">${side}</aside><section class="card">
+    <div class="small muted">Day ${c.day} \u00b7 ${c.weekday} \u00b7 The Lighthouse Code, chapter ${c.day} of 7</div>
+    ${stepHTML(c, r, step)}</section></div>`;
+}
+function stepHTML(c, r, step) {
+  if (step === "recap") return `<h1>${esc(c.title)}</h1><div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook.</p><div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
+  if (step === "words") {
+    const cards = c.words.map((w) => `<div class="wcard"><h3>${esc(w.w)} <button class="spk" data-act="say" data-t="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">${icon("spk", 18)} Hear</button></h3><div class="small muted">${esc(w.s.split("|").join(" \u00b7 "))}</div><div>${esc(w.m)}</div></div>`).join("");
+    const items = c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) }));
+    return `<h2>Words to Know</h2><p class="muted">Read each word and tap Hear. Then use them below.</p><div class="wcards">${cards}</div><h3>Fill in the blanks</h3>${itemsHTML("words", items)}`;
+  }
+  if (step === "grammar") return `<h2>Grammar: ${esc(c.grammar.title)}</h2><div class="rule">${c.grammar.rule}</div>${itemsHTML("grammar", c.grammar.items)}`;
+  if (step === "breaker") return breakerHTML(c);
+  if (step === "read") {
+    const bold = new Set(), body = c.passage.map((p) => "<p>" + p.split(/(\s+)/).map((tok) => {
+      if (/^\s+$/.test(tok)) return tok;
+      const core = tok.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g, "");
+      const isV = c.bold.includes(core) && !bold.has(core);
+      if (isV) bold.add(core);
+      return `<span class="w${isV ? " v" : ""}" data-w="${esc(core)}">${esc(tok)}</span>`;
+    }).join("") + "</p>").join("");
+    return `<h2>${esc(c.title)}</h2><div class="rule small">Read out loud. Stuck on a word? <b>Tap it</b> to hear it and see its chunks. This week's words are highlighted.</div>
+      <div class="actions" style="margin:0 0 10px"><button class="btn2" data-act="big">${U.big ? "Smaller text" : "Bigger text"}</button></div>
+      <div class="read ${U.big ? "big" : ""}" id="reading">${body}</div><div class="actions"><button class="btn" data-act="next">I finished reading</button></div>`;
+  }
+  if (step === "quiz") return `<h2>Detective Quiz</h2><p class="muted">Answer every question, then press Check. Missed one? You'll get a hint and can try again. Go back to the story any time.</p>${itemsHTML("quiz", c.quiz)}<div class="actions"><button class="btn2" data-act="back-read">Look back at the story</button></div>`;
+  if (step === "notebook") {
+    const n = c.notebook, w = r.writing, draft = r.draft ?? (w ? w.text : "");
+    const min = Math.ceil(n.target * 0.5);
+    return `<h2>Detective Notebook</h2><div class="rule"><b>${esc(n.prompt)}</b>${n.starter ? `<div class="small" style="margin-top:6px">Starter: ${esc(n.starter)}</div>` : ""}</div>
+      ${w && w.status === "returned" ? `<div class="note" style="margin-bottom:12px"><b>Note from your grown-up:</b> ${esc(w.note || "")}</div>` : ""}
+      <p class="small muted">Say your answer out loud first, then type it. Goal: ${n.target} words.</p>
+      <label for="nb" class="small">My notebook</label><textarea id="nb" spellcheck="true">${esc(draft)}</textarea>
+      <div class="meter"><span id="wc"><b>${words(draft)}</b> / ${n.target} words</span><div class="bar"><i id="wcbar" style="width:${Math.min(100, (words(draft) / n.target) * 100)}%"></i></div></div>
+      <div class="actions">${n.starter ? `<button class="btn2" data-act="starter">Use the starter</button>` : ""}<button class="btn" id="nbsend" data-act="submit" ${words(draft) < min ? "disabled" : ""}>Send to my grown-up</button><span class="small muted" id="nbmin">${words(draft) < min ? `Write at least ${min} words to send.` : ""}</span></div>`;
+  }
+  // done
+  const st = starsFor(c.id), w = r.writing || {};
+  return `<div style="text-align:center"><h1>Chapter ${c.day} solved!</h1><div class="done-stars">${[0, 1, 2].map((n) => STAR(n < st, 64)).join("")}</div>
+    <p>${st >= 2 ? "Super detective work on the quiz!" : "Chapter complete!"} ${w.status === "approved" ? "Your grown-up approved your notebook." : "Your third star comes when a grown-up approves your notebook."}</p></div>
+    <h3>New clue for your Case Board</h3><div class="clue">${icon(c.clue.icon, 64)}<div><h3>${esc(c.clue.title)}</h3><div>${esc(c.clue.text)}</div></div></div>
+    ${c.fun ? `<div class="note sec"><b>Weekend fun:</b> ${esc(c.fun)}</div>` : ""}
+    <div class="rule sec"><b>Tomorrow:</b> ${esc(c.teaser)}</div>
+    <div class="actions"><button class="btn" data-act="go" data-v="home">Back home</button><button class="btn2" data-act="go" data-v="chest">Treasure Chest</button></div>`;
+}
+
+// ---------- generic items ----------
+function itemState(key, items) {
+  if (!U.items[key] || U.items[key].n !== items.length) {
+    U.items[key] = { n: items.length, checked: false, first: null, s: items.map((it, k) => {
+      let val = null;
+      if (it.t === "order") { val = shuffle(it.o.map((_, j) => j), 11 + k); if (val.every((v, z) => v === z)) val.reverse(); }
+      return { val, tries: 0, ok: false, rev: false };
+    }) };
+  }
+  return U.items[key];
+}
+function itemsHTML(key, items) {
+  const st = itemState(key, items);
+  const all = st.s.every((x) => x.ok || x.rev);
+  const rows = items.map((it, k) => {
+    const x = st.s[k], lock = x.ok || x.rev, cls = x.ok ? "ok" : x.tries && !x.rev ? "bad" : "";
+    let body = "";
+    if (it.t === "mc" || it.t === "prove") body = `<div class="opts ${it.t === "prove" ? "prove" : ""}">${it.o.map((o, j) => `<button class="${x.val === j ? "sel" : ""}" data-act="pick" data-k="${key}" data-i="${k}" data-j="${j}" ${lock ? "disabled" : ""}>${esc(it.t === "prove" ? "\u201c" + o + "\u201d" : o)}</button>`).join("")}</div>`;
+    else if (it.t === "fill") body = `<label class="small muted" for="f-${key}-${k}">Choose a word</label> <select id="f-${key}-${k}" data-k="${key}" data-i="${k}" ${lock ? "disabled" : ""}><option value="">...</option>${it.o.map((o) => `<option ${x.val === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    else if (it.t === "text") body = `<input id="t-${key}-${k}" data-k="${key}" data-i="${k}" value="${esc(x.val || "")}" ${lock ? "disabled" : ""} style="width:100%" autocomplete="off" aria-label="Your answer">`;
+    else if (it.t === "order") body = `<div class="ord">${x.val.map((j, p) => `<div><b>${p + 1}</b><span>${esc(it.o[j])}</span>${lock ? "" : `<button data-act="up" data-k="${key}" data-i="${k}" data-p="${p}" aria-label="Move up" ${p === 0 ? "disabled" : ""}>\u2191</button><button data-act="down" data-k="${key}" data-i="${k}" data-p="${p}" aria-label="Move down" ${p === x.val.length - 1 ? "disabled" : ""}>\u2193</button>`}</div>`).join("")}</div>`;
+    const q = it.t === "fill" ? esc(it.q).replace("___", "<b>_____</b>") : esc(it.q);
+    const hint = !lock && x.tries ? `<div class="hint">Not yet. ${esc(it.hint || "Look back at the story or the rule and try again.")}</div>` : "";
+    const rev = x.rev ? `<div class="reveal">Answer: ${esc(answerText(it))}. You'll see this one again soon.</div>` : "";
+    return `<div class="item ${cls}"><div class="q">${k + 1}. ${q}</div>${body}${hint}${rev}</div>`;
+  }).join("");
+  return `<div id="items-${key}">${rows}</div><div class="actions">${all ? `<button class="btn" data-act="next">Next</button><span class="muted">${st.first != null ? `First try: ${st.first} of ${items.length} right` : ""}</span>` : `<button class="btn" data-act="check" data-k="${key}">Check my answers</button>`}</div>`;
+}
+function answerText(it) { if (it.t === "mc" || it.t === "prove") return it.o[it.a]; if (it.t === "order") return it.o.join(" \u2192 "); if (it.t === "text") return it.a[0]; return it.a; }
+function norm(s, exact) { s = String(s || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim(); return exact ? s : s.toLowerCase().replace(/[^a-z0-9 ]/g, ""); }
+function isRight(it, val) {
+  if (it.t === "mc" || it.t === "prove") return val === it.a;
+  if (it.t === "fill") return val === it.a;
+  if (it.t === "order") return Array.isArray(val) && val.every((v, j) => v === j);
+  if (it.t === "text") return it.a.some((a) => norm(a, it.exact) === norm(val, it.exact));
+  return false;
+}
+function itemsFor(key) { const c = CH[U.idx]; return key === "words" ? c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) })) : key === "grammar" ? c.grammar.items : c.quiz; }
+function check(key) {
+  const items = itemsFor(key), st = U.items[key];
+  const missing = st.s.some((x, k) => !x.ok && !x.rev && (x.val == null || x.val === ""));
+  if (missing) { toast("Answer every question first."); return; }
+  let firstRight = 0;
+  st.s.forEach((x, k) => {
+    if (x.ok || x.rev) return;
+    if (isRight(items[k], x.val)) { x.ok = true; if (x.tries === 0) firstRight++; }
+    else { x.tries++; if (x.tries >= 3) x.rev = true; }
+  });
+  if (st.first == null) {
+    st.first = firstRight;
+    const r = rec(CH[U.idx].id), sk = key === "words" ? "vocab" : key === "grammar" ? "grammar" : "comp";
+    r.sk[sk] = [firstRight, items.length];
+    if (key === "quiz") {
+      r.quizFirst = Math.round((firstRight / items.length) * 100);
+      const proveFirst = items.filter((it, k) => it.t === "prove" && st.s[k].ok && st.s[k].tries === 0).length;
+      S.sharp += proveFirst;
+      if (firstRight === items.length) addXP(20);
+    }
+    save();
+  }
+  const all = st.s.every((x) => x.ok || x.rev);
+  if (all) toast(st.first === items.length ? "Perfect! Every answer right on the first try!" : "All done! Great detective work.");
+  render();
+}
+
+// ---------- word breaker ----------
+function breakerHTML(c) {
+  const st = U.brk[c.id] = U.brk[c.id] || c.breaker.words.map(() => ({ cuts: [], tries: 0, ok: false, rev: false }));
+  const all = st.every((x) => x.ok || x.rev);
+  const rows = c.breaker.words.map((w, k) => {
+    const x = st[k], plain = w.replace(/\|/g, ""), lock = x.ok || x.rev;
+    const letters = plain.split("").map((ch, p) => (p > 0 ? `<button class="${x.cuts.includes(p) ? "cut" : ""}" data-act="cut" data-i="${k}" data-p="${p}" aria-label="Split before letter ${p + 1}" ${lock ? "disabled" : ""}>${x.cuts.includes(p) ? "|" : "\u00b7"}</button>` : "") + `<span>${esc(ch)}</span>`).join("");
+    const chunks = w.split("|").length;
+    return `<div class="item ${x.ok ? "ok" : x.tries && !x.rev ? "bad" : ""}"><div class="q">${k + 1}. ${lock ? esc(w.split("|").join(" / ")) : "Tap the dots to split this word into chunks"}</div>
+      <div class="brk">${letters}</div>
+      <div class="actions" style="margin-top:4px">${lock ? `<button class="spk" data-act="saychunks" data-t="${esc(w)}">${icon("spk", 18)} Hear the chunks</button>` : `<button class="btn2" data-act="brkcheck" data-i="${k}">Check</button>`}</div>
+      ${!lock && x.tries ? `<div class="hint">Not yet. Count the vowel sounds: this word has ${chunks} chunks.</div>` : ""}${x.rev ? `<div class="reveal">The chunks are ${esc(w.split("|").join(" / "))}.</div>` : ""}</div>`;
+  }).join("");
+  return `<h2>Word Breaker: ${esc(c.breaker.title)}</h2><div class="rule">${c.breaker.rule}</div>
+    <details class="small" style="margin-bottom:10px"><summary>My Word Breaker steps</summary><ol><li><b>Spot</b> the vowels.</li><li><b>Peel</b> off prefixes and suffixes.</li><li><b>Split</b> into chunks, one vowel sound each.</li><li><b>Read</b> each chunk.</li><li><b>Blend</b> them together.</li><li><b>Check:</b> is it a real word?</li></ol></details>
+    ${rows}<div class="actions">${all ? `<button class="btn" data-act="next">Next</button>` : `<span class="muted small">Split every word to go on.</span>`}</div>`;
+}
+function brkCheck(k) {
+  const c = CH[U.idx], st = U.brk[c.id], x = st[k], w = c.breaker.words[k];
+  const want = []; let p = 0; for (const part of w.split("|").slice(0, -1)) { p += part.length; want.push(p); }
+  const got = x.cuts.slice().sort((a, b) => a - b);
+  const first = st.every((y) => y.tries === 0 && !y.ok);
+  if (got.length === want.length && got.every((v, j) => v === want[j])) { x.ok = true; say(chunksText(w)); }
+  else { x.tries++; if (x.tries >= 3) x.rev = true; }
+  const r = rec(c.id); const done = st.filter((y) => y.ok && y.tries === 0).length;
+  r.sk.breaker = [done, st.length];
+  if (first) save();
+  render();
+}
+
+// ---------- flow ----------
+function openChapter(i) {
+  const c = CH[i], r = rec(c.id);
+  U.view = "play"; U.idx = i; U.items = {};
+  U.step = r.done ? STEPS.length - 1 : Math.min(r.step, STEPS.length - 1);
+  render(); scrollTo(0, 0);
+}
+function next() {
+  const c = CH[U.idx], r = rec(c.id);
+  if (U.step >= r.step && !r.done) { r.step = U.step + 1; addXP(10); save(); }
+  U.step = Math.min(U.step + 1, STEPS.length - 1);
+  render(); scrollTo(0, 0);
+}
+function submitNotebook() {
+  const c = CH[U.idx], r = rec(c.id), text = ($("#nb") || {}).value || "";
+  if (words(text) < Math.ceil(c.notebook.target * 0.5)) return;
+  const firstTime = !r.done;
+  r.writing = { text, words: words(text), status: "pending", date: today(), note: (r.writing && r.writing.note) || "" };
+  delete r.draft;
+  if (firstTime) {
+    r.done = true; r.doneDate = today(); r.step = STEPS.length - 1; bumpStreak(); addXP(20);
+    if (S.override === c.id) S.override = null;
+  } else toast("Sent again. Nice fixing!");
+  checkBadges(); save();
+  U.step = STEPS.length - 1; render(); scrollTo(0, 0);
+}
+
+// ---------- parent ----------
+function viewParent() {
+  if (!S.pin) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><p>Set a 4-digit PIN so only grown-ups can approve writing and rewards.</p><form data-form="setpin"><label for="pin1">New PIN</label><br><input id="pin1" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required style="width:160px"><div class="actions"><button class="btn">Save PIN</button></div></form></div>`;
+  if (!U.parentOk) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><form data-form="pin"><label for="pin2">Enter your PIN</label><br><input id="pin2" inputmode="numeric" maxlength="4" type="password" required style="width:160px"><div class="actions"><button class="btn">Open</button></div></form></div>`;
+  const tabs = [["writing", "Writing to review"], ["claims", "Reward requests"], ["rewards", "Rewards"], ["progress", "Progress"], ["settings", "Settings"]];
+  const pendW = CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "pending").length;
+  const pendC = S.claims.filter((c) => c.status === "pending").length;
+  return `<h1>Grown-ups</h1><div class="tabs">${tabs.map((t) => `<button data-act="ptab" data-v="${t[0]}" aria-current="${U.ptab === t[0]}">${t[1]}${t[0] === "writing" && pendW ? ` (${pendW})` : ""}${t[0] === "claims" && pendC ? ` (${pendC})` : ""}</button>`).join("")}<button data-act="plock">Lock</button></div><div class="card">${parentTab()}</div>`;
+}
+function parentTab() {
+  const t = U.ptab;
+  if (t === "writing") {
+    const list = CH.filter((c) => peek(c.id).writing);
+    if (!list.length) return `<p class="muted">No notebook entries yet.</p>`;
+    return list.map((c) => { const w = peek(c.id).writing; return `<div class="item"><div class="q">Day ${c.day}: ${esc(c.title)} \u00b7 ${w.words} / ${c.notebook.target} words \u00b7 <span class="${w.status === "approved" ? "" : "muted"}">${w.status}</span></div>
+      <div class="small muted">${esc(c.notebook.prompt)}</div><div class="rule" style="white-space:pre-wrap">${esc(w.text)}</div>
+      ${w.status === "approved" ? "" : `<div class="actions"><button class="btn" data-act="approve" data-id="${c.id}">Approve (+1 star)</button><input id="note-${c.id}" placeholder="Note for a redo, e.g. add one more reason" style="flex:1;min-width:200px"><button class="btn2" data-act="return" data-id="${c.id}">Ask her to fix it</button></div>`}</div>`; }).join("");
+  }
+  if (t === "claims") {
+    const list = S.claims.slice().reverse();
+    if (!list.length) return `<p class="muted">No reward requests yet.</p>`;
+    return `<p class="small muted">Approving spends her stars.</p>` + list.map((cl) => { const r = S.rewards.find((x) => x.id === cl.rid) || { name: "Reward", cost: 0 }; return `<div class="item"><div class="q">${esc(r.name)} \u00b7 ${r.cost} stars \u00b7 asked ${esc(cl.date)} \u00b7 ${cl.status}</div>${cl.status === "pending" ? `<div class="actions"><button class="btn" data-act="okclaim" data-id="${cl.id}">Approve</button><button class="btn2" data-act="noclaim" data-id="${cl.id}">Not now</button></div>` : ""}</div>`; }).join("");
+  }
+  if (t === "rewards") {
+    return `<p class="small muted">Set rewards she'll love. A chapter earns up to 3 stars, so a 7-day week earns about 15 to 21.</p><div class="scroll"><table><thead><tr><th>Reward</th><th>Note</th><th>Stars</th><th>Picture</th><th></th></tr></thead><tbody>` + S.rewards.map((r) => `<tr>
+      <td><input data-rw="${esc(r.id)}" data-f="name" value="${esc(r.name)}" aria-label="Reward name"></td>
+      <td><input data-rw="${esc(r.id)}" data-f="note" value="${esc(r.note || "")}" aria-label="Note"></td>
+      <td><input data-rw="${esc(r.id)}" data-f="cost" type="number" min="1" max="200" value="${r.cost}" style="width:80px" aria-label="Star cost"></td>
+      <td><select data-rw="${esc(r.id)}" data-f="icon" aria-label="Picture">${ICON_CHOICES.map((i) => `<option ${i === r.icon ? "selected" : ""}>${i}</option>`).join("")}</select></td>
+      <td><button class="btn2" data-act="delrw" data-id="${esc(r.id)}">Remove</button></td></tr>`).join("") + `</tbody></table></div><div class="actions"><button class="btn" data-act="addrw">Add a reward</button></div>`;
+  }
+  if (t === "progress") {
+    const pc = (a) => (a ? Math.round((a[0] / a[1]) * 100) + "%" : "");
+    return `<p>${rankLine()} \u00b7 Streak ${streakNow()} \u00b7 Stars earned ${totalStars()}, spent ${S.spent}</p><p class="small muted">Scores are first-try accuracy. Missed items repeat until she gets them, so she always finishes.</p><div class="scroll"><table><thead><tr><th>Day</th><th>Finished</th><th>Vocabulary</th><th>Grammar</th><th>Word Breaker</th><th>Quiz</th><th>Writing</th><th>Stars</th></tr></thead><tbody>` +
+      CH.map((c) => { const r = peek(c.id); return `<tr><td>${c.day}. ${esc(c.title)}</td><td>${esc(r.doneDate || "")}</td><td>${pc(r.sk.vocab)}</td><td>${pc(r.sk.grammar)}</td><td>${pc(r.sk.breaker)}</td><td>${r.quizFirst != null ? r.quizFirst + "%" : ""}</td><td>${r.writing ? r.writing.words + " words" : ""}</td><td>${starsFor(c.id)}</td></tr>`; }).join("") + `</tbody></table></div>`;
+  }
+  const i = currentIdx();
+  return `<h3>Pace</h3><p class="small muted">A new chapter unlocks the day after the last one is finished. Use this for a make-up day or to test the app.</p>
+    <button class="btn2" data-act="unlock" ${i >= CH.length || unlocked(i) ? "disabled" : ""}>Unlock the next chapter now</button>
+    <h3 class="sec">Second star</h3><p class="small muted">Quiz score on the first try needed for the second star.</p><label for="mark">Percent</label> <input id="mark" type="number" min="50" max="100" value="${S.starMark}" style="width:100px">
+    <h3 class="sec">Change PIN</h3><form data-form="newpin"><input id="pin3" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required style="width:160px" aria-label="New PIN"> <button class="btn2">Change PIN</button></form>
+    <h3 class="sec">Backup</h3><p class="small muted">Copy this code and keep it somewhere safe (an email to yourself works). Paste it below to restore progress, or to move it to another computer.</p>
+    <textarea id="bk" readonly style="min-height:90px;font-size:13px">${esc(JSON.stringify(S))}</textarea><div class="actions"><button class="btn2" data-act="copybk">Copy backup code</button></div>
+    <label for="rs" class="small">Restore from a backup code</label><textarea id="rs" style="min-height:90px;font-size:13px"></textarea><div class="actions"><button class="btn2" data-act="restore">Restore</button></div>
+    <h3 class="sec">Start over</h3><p class="small muted">Erases all progress, stars and rewards. Type RESET to confirm.</p><form data-form="reset"><input id="rst" style="width:160px" aria-label="Type RESET"> <button class="btn2">Erase everything</button></form>`;
+}
+
+// ---------- popup + toast ----------
+function hidePop() { const p = $("#pop"); if (p) p.style.display = "none"; }
+function showPop(el) {
+  const w = el.dataset.w, key = w.toLowerCase(), sp = SPLITS[key] || SPLITS[key.replace(/(ed|ing|s)$/, "")];
+  const p = $("#pop");
+  p.innerHTML = `<div class="small muted">Tap to hear</div><div class="chunks">${esc(sp ? sp.split("|").join(" \u00b7 ") : w)}</div><div class="actions" style="margin-top:8px"><button class="spk" data-act="say" data-t="${esc(w)}">${icon("spk", 18)} Word</button>${sp && sp.includes("|") ? `<button class="spk" data-act="saychunks" data-t="${esc(sp)}">${icon("spk", 18)} Chunks</button>` : ""}<button class="spk" data-act="closepop">Close</button></div>`;
+  p.style.display = "block";
+  const b = el.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+  p.style.left = Math.max(8, Math.min(innerWidth - pw - 8, b.left)) + "px";
+  p.style.top = (b.bottom + ph + 12 > innerHeight ? b.top - ph - 8 : b.bottom + 8) + "px";
+  say(w);
+}
+let toastT = null;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => (t.style.display = "none"), 3200); }
+function afterPlay() { const nb = $("#nb"); if (nb) nb.focus({ preventScroll: true }); }
+
+// ---------- events ----------
+document.addEventListener("click", (e) => {
+  const w = e.target.closest(".read .w");
+  if (w) { showPop(w); return; }
+  const b = e.target.closest("[data-act]");
+  if (!b) { if (!e.target.closest("#pop")) hidePop(); return; }
+  const a = b.dataset.act, d = b.dataset;
+  if (a === "go") { U.view = d.v; render(); scrollTo(0, 0); }
+  else if (a === "open") openChapter(+d.i);
+  else if (a === "next") next();
+  else if (a === "say") say(d.t);
+  else if (a === "saychunks") say(chunksText(d.t));
+  else if (a === "closepop") hidePop();
+  else if (a === "big") { U.big = !U.big; render(); }
+  else if (a === "back-read") { U.step = STEPS.findIndex((s) => s[0] === "read"); render(); }
+  else if (a === "pick") { const st = U.items[d.k]; st.s[+d.i].val = +d.j; render(); }
+  else if (a === "up" || a === "down") { const x = U.items[d.k].s[+d.i], p = +d.p, q = a === "up" ? p - 1 : p + 1; [x.val[p], x.val[q]] = [x.val[q], x.val[p]]; render(); }
+  else if (a === "check") check(d.k);
+  else if (a === "cut") { const x = U.brk[CH[U.idx].id][+d.i], p = +d.p; x.cuts = x.cuts.includes(p) ? x.cuts.filter((v) => v !== p) : x.cuts.concat(p); render(); }
+  else if (a === "brkcheck") brkCheck(+d.i);
+  else if (a === "starter") { const nb = $("#nb"); if (nb && !nb.value.trim()) { nb.value = CH[U.idx].notebook.starter.replace(/___/g, "..."); nb.dispatchEvent(new Event("input", { bubbles: true })); } nb && nb.focus(); }
+  else if (a === "submit") submitNotebook();
+  else if (a === "rewrite") { const i = CH.findIndex((c) => c.id === d.id); U.view = "play"; U.idx = i; U.step = STEPS.findIndex((s) => s[0] === "notebook"); render(); }
+  else if (a === "goal") { S.goal = d.id; save(); toast("New goal set!"); render(); }
+  else if (a === "claim") { const r = S.rewards.find((x) => x.id === d.id); if (r && avail() >= r.cost) { S.claims.push({ id: "c" + Date.now(), rid: r.id, date: today(), status: "pending" }); save(); toast("Asked! A grown-up will say yes in the Grown-ups area."); render(); } }
+  else if (a === "ptab") { U.ptab = d.v; render(); }
+  else if (a === "plock") { U.parentOk = false; render(); }
+  else if (a === "approve") { const r = rec(d.id); r.writing.status = "approved"; addXP(20); checkBadges(); save(); toast("Approved. She earned a star!"); render(); }
+  else if (a === "return") { const r = rec(d.id), n = ($("#note-" + d.id) || {}).value || ""; r.writing.status = "returned"; r.writing.note = n; save(); toast("Sent back with your note."); render(); }
+  else if (a === "okclaim" || a === "noclaim") { const cl = S.claims.find((x) => x.id === d.id); const r = S.rewards.find((x) => x.id === cl.rid); if (a === "okclaim") { if (avail() < (r ? r.cost : 0)) { toast("Not enough stars right now."); return; } S.spent += r ? r.cost : 0; cl.status = "approved"; } else cl.status = "declined"; save(); render(); }
+  else if (a === "delrw") { if (S.rewards.length > 1) { S.rewards = S.rewards.filter((r) => r.id !== d.id); if (S.goal === d.id) S.goal = S.rewards[0].id; save(); render(); } }
+  else if (a === "addrw") { S.rewards.push({ id: "r" + Date.now(), name: "New reward", cost: 10, icon: "gift", note: "" }); save(); render(); }
+  else if (a === "copybk") { const t = $("#bk"); try { navigator.clipboard.writeText(t.value).then(() => toast("Backup code copied."), () => { t.select(); toast("Press Ctrl+C to copy."); }); } catch (err) { t.select(); toast("Press Ctrl+C to copy."); } }
+  else if (a === "restore") { try { const d = JSON.parse($("#rs").value); if (!d || typeof d !== "object" || !d.ch) throw 0; S = merge(d); save(); flush(); toast("Progress restored."); render(); } catch (err) { toast("That backup code didn't work. Copy the whole code and try again."); } }
+  else if (a === "unlock") { const i = currentIdx(); if (i < CH.length) { S.override = CH[i].id; save(); toast("Chapter " + CH[i].day + " is unlocked."); render(); } }
+});
+document.addEventListener("input", (e) => {
+  const el = e.target, d = el.dataset;
+  if (el.id === "nb") {
+    const c = CH[U.idx], n = words(el.value), min = Math.ceil(c.notebook.target * 0.5);
+    $("#wc").innerHTML = `<b>${n}</b> / ${c.notebook.target} words`; $("#wcbar").style.width = Math.min(100, (n / c.notebook.target) * 100) + "%";
+    $("#nbsend").disabled = n < min; $("#nbmin").textContent = n < min ? `Write at least ${min} words to send.` : "";
+    rec(c.id).draft = el.value; save();
+  } else if (d.k && el.tagName === "INPUT") { U.items[d.k].s[+d.i].val = el.value; }
+  else if (d.rw) { const r = S.rewards.find((x) => x.id === d.rw); if (r) { r[d.f] = d.f === "cost" ? Math.max(1, +el.value || 1) : el.value; save(); chips(); } }
+  else if (el.id === "mark") { S.starMark = Math.min(100, Math.max(50, +el.value || 80)); save(); }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target, d = el.dataset;
+  if (d.k && el.tagName === "SELECT") U.items[d.k].s[+d.i].val = el.value;
+  else if (d.rw && el.tagName === "SELECT") { const r = S.rewards.find((x) => x.id === d.rw); if (r) { r.icon = el.value; save(); } }
+});
+document.addEventListener("submit", (e) => {
+  const f = e.target.dataset.form; if (!f) return; e.preventDefault();
+  if (f === "setpin") { const v = $("#pin1").value; if (/^\d{4}$/.test(v)) { S.pin = v; U.parentOk = true; save(); render(); } else toast("Use 4 digits."); }
+  else if (f === "pin") { if ($("#pin2").value === S.pin) { U.parentOk = true; render(); } else toast("That PIN didn't match."); }
+  else if (f === "newpin") { const v = $("#pin3").value; if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast("PIN changed."); } }
+  else if (f === "reset") { if ($("#rst").value.trim() === "RESET") { const pin = S.pin, rw = S.rewards; S = fresh(); S.pin = pin; S.rewards = rw; save(); flush(); toast("Progress erased."); render(); } else toast("Type RESET to confirm."); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hidePop(); });
+
+// ---------- start ----------
+try {
+  const h = self.claude?.hot;
+  const start = (d) => { if (d && d.view) { U.view = d.view === "parent" ? "home" : d.view; U.idx = d.idx || 0; U.step = d.step || 0; } boot(); };
+  if (h && h.ready) h.ready(start); else start(h?.data ?? {});
+} catch (e) { boot(); }
+}
+
+</script>
+</body>
+</html>
