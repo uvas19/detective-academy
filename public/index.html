@@ -1623,6 +1623,7 @@ function parentTab() {
 // Active only when the page sets window.DA_CLOUD = true and a backend (cloud.js) provides window.DA_BACKEND.
 const CLOUD = !!self.DA_CLOUD;
 let B = null, FAM = null, KIDS = [], KID = null, synced = null, G = null, AUTHU = null, remoteQ = null, gateMsg = "";
+let INV = { email: "", ok: false, checking: false, rejected: "", revoked: false };
 const KIDKEY = "da-last-kid";
 const AVATARS = ["owl", "key", "flash", "heart", "book", "moon", "map", "medal", "pizza", "film"];
 const GRADES = ["K", "1", "2", "3", "4", "5"];
@@ -1668,7 +1669,11 @@ async function cloudBoot() {
 }
 async function afterSignIn(pickId) {
   const r = await B.loadFamily();
-  if (r.status === "notInvited") return gate("invite");
+  if (r.status === "notInvited" || r.status === "revoked") {
+    INV = { email: "", ok: false, checking: false, rejected: r.email || (AUTHU && AUTHU.email) || "", revoked: r.status === "revoked" };
+    await B.reject(r.status === "notInvited"); // onAuth(null) then shows the email step with an explanation
+    return gate("signin");
+  }
   if (r.status === "noFamily") return gate("consent");
   FAM = r.family; KIDS = r.kids || [];
   if (!KIDS.length) return gate("addkid");
@@ -1700,10 +1705,15 @@ function viewGate() {
   const shell = (inner, w = 560) => `<div class="card gate" style="max-width:${w}px;margin:20px auto">${inner}</div>`;
   if (G === "loading") return shell(`<h1>Opening the Academy\u2026</h1><p class="muted">Getting your family's case files.</p>`);
   if (G === "error") return shell(`<h1>Something went wrong</h1><p>${esc(gateMsg)}</p><div class="actions"><button class="btn" data-act="reload">Try again</button></div>`);
-  if (G === "signin") return shell(`<h1>Welcome to Detective Academy</h1><p>A grown-up signs in once on this device. After that, kids just tap their picture to start.</p>
-    <div class="actions"><button class="btn" data-act="signin">Sign in with Google</button></div><p class="small muted">Detective Academy is invite-only for now.</p>`);
-  if (G === "invite") return shell(`<h1>You're not on the invite list yet</h1><p>You're signed in as <b>${esc(AUTHU && AUTHU.email)}</b>, but this address hasn't been invited. Ask the person who shared Detective Academy with you to add it, then try again.</p>
-    <div class="actions"><button class="btn" data-act="reload">Try again</button><button class="btn2" data-act="signout">Use a different account</button></div>`);
+  if (G === "signin") {
+    const why = INV.rejected ? `<div class="rule" role="alert">${INV.revoked ? `Access for <b>${esc(INV.rejected)}</b> has been turned off, so you've been signed out. Your family's data is still saved. Contact the person who invited you.` : `<b>${esc(INV.rejected)}</b> isn't on the invite list, so the sign-in was cancelled and nothing was saved.`}</div>` : "";
+    if (INV.ok) return shell(`<h1>You're invited!</h1><p>Sign in with the Google account for <b>${esc(INV.email)}</b>. A grown-up signs in once on this device; after that, kids just tap their picture.</p>
+      <div class="actions"><button class="btn" data-act="signin">Sign in with Google</button><button class="btn2" data-act="newemail">Use a different email</button></div>`);
+    return shell(`<h1>Welcome to Detective Academy</h1>${why}<p>Detective Academy is invite-only for now. Grown-ups: enter the email address you were invited with.</p>
+      <form data-form="email"><label for="em">Grown-up's email</label><br><input id="em" type="email" autocomplete="email" required value="${esc(INV.email)}" style="width:100%">
+      ${INV.email && !INV.checking && !INV.ok && !INV.rejected ? `<p class="small" style="color:var(--bad)" role="alert">That email isn't on the invite list. Check the spelling, or ask the person who shared Detective Academy with you to add it.</p>` : ""}
+      <div class="actions"><button class="btn" ${INV.checking ? "disabled" : ""}>${INV.checking ? "Checking\u2026" : "Continue"}</button></div></form>`);
+  }
   if (G === "consent") return shell(`<h1>Set up your family</h1>
     <p>Before you add your children, here is exactly what Detective Academy keeps:</p>
     <ul class="notice">
@@ -1753,7 +1763,8 @@ function familyTab() {
     <p class="small muted" style="margin-top:18px">Privacy notice version ${NOTICE_VERSION}. You agreed on ${esc(FAM && FAM.consent ? FAM.consent.date : "")}.</p>`;
 }
 async function cloudAction(a, d) {
-  if (a === "signin") { try { await B.signIn(); } catch (e) { toast("Sign-in didn't finish. Try again."); } }
+  if (a === "signin") { INV.rejected = ""; try { await B.signIn(INV.email); } catch (e) { toast("Sign-in didn't finish. Try again."); } }
+  else if (a === "newemail") { INV = { email: "", ok: false, checking: false, rejected: "", revoked: false }; render(); }
   else if (a === "signout") { try { await cloudFlush(); } catch (e) {} ls(KIDKEY, ""); await B.signOut(); }
   else if (a === "reload") { location.reload(); }
   else if (a === "gate") { if (KID) await cloudFlush(); gate(d.v); }
@@ -1770,6 +1781,14 @@ async function cloudAction(a, d) {
   else if (a === "importlocal") { const old = local(true); if (old) { const pin = S.pin; S = merge(old); S.pin = pin; await cloudFlush(); toast("Progress copied into " + KID.name + "."); render(); } }
 }
 async function cloudSubmit(f, el) {
+  if (f === "email") {
+    const em = $("#em").value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return toast("Enter a full email address.");
+    INV = { email: em, ok: false, checking: true, rejected: "", revoked: false }; render();
+    const ok = await B.checkInvite(em).catch(() => false);
+    INV.checking = false; INV.ok = ok; render();
+    return;
+  }
   if (f === "consent") {
     if (!$("#c1").checked || !$("#c2").checked) return toast("Please tick both boxes.");
     gate("loading");
@@ -1822,7 +1841,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (!b) { if (!e.target.closest("#pop")) hidePop(); return; }
   const a = b.dataset.act, d = b.dataset;
-  if (CLOUD && ["signin", "signout", "reload", "gate", "pickkid", "switchkid", "askdelkid", "export", "importlocal"].includes(a)) { cloudAction(a, d); return; }
+  if (CLOUD && ["signin", "newemail", "signout", "reload", "gate", "pickkid", "switchkid", "askdelkid", "export", "importlocal"].includes(a)) { cloudAction(a, d); return; }
   if (a === "go") { U.view = d.v; render(); scrollTo(0, 0); }
   else if (a === "open") openChapter(+d.i);
   else if (a === "next") next();
@@ -1870,7 +1889,7 @@ document.addEventListener("change", (e) => {
 });
 document.addEventListener("submit", (e) => {
   const f = e.target.dataset.form; if (!f) return; e.preventDefault();
-  if (CLOUD && ["consent", "addkid", "delkid", "delfam"].includes(f)) { cloudSubmit(f, e.target); return; }
+  if (CLOUD && ["email", "consent", "addkid", "delkid", "delfam"].includes(f)) { cloudSubmit(f, e.target); return; }
   if (f === "setpin") { const v = $("#pin1").value; if (/^\d{4}$/.test(v)) { S.pin = v; U.parentOk = true; save(); render(); } else toast("Use 4 digits."); }
   else if (f === "pin") { if ($("#pin2").value === S.pin) { U.parentOk = true; render(); } else toast("That PIN didn't match."); }
   else if (f === "newpin") { const v = $("#pin3").value; if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast("PIN changed."); } }

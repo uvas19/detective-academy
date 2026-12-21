@@ -20,20 +20,27 @@ try {
   let famId = null, unwatch = null;
   const kidsCol = () => collection(db, "families", famId, "kids");
   const kidOut = (s) => ({ id: s.id, ...s.data() });
+  // Invite gate. config/app { inviteOnly: false } opens the app to everyone (GA). Missing doc = invite-only.
+  async function isInvited(em) {
+    em = (em || "").trim().toLowerCase();
+    if (!em) return false;
+    try { const c = await getDoc(doc(db, "config", "app")); if (c.exists() && c.data().inviteOnly === false) return true; } catch (e) {}
+    try { const a = await getDoc(doc(db, "allowlist", em)); return a.exists() && a.data().invited === true; } catch (e) { return false; }
+  }
 
   ready({
     onAuth(cb) { A.onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, email: u.email } : null)); },
-    async signIn() {
-      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+    checkInvite: isInvited,
+    async signIn(hint) {
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters(hint ? { prompt: "select_account", login_hint: hint } : { prompt: "select_account" });
       try { await A.signInWithPopup(auth, p); }
       catch (e) { if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) await A.signInWithRedirect(auth, p); else throw e; }
     },
     async signOut() { if (unwatch) unwatch(); unwatch = null; famId = null; await A.signOut(auth); },
     async loadFamily() {
-      const inv = await getDoc(doc(db, "allowlist", email())).catch(() => null);
-      if (!inv || !inv.exists()) return { status: "notInvited" };
-      const u = await getDoc(doc(db, "users", uid()));
-      if (!u.exists() || !u.data().familyId) return { status: "noFamily" };
+      const u = await getDoc(doc(db, "users", uid())).catch(() => null);
+      if (!(await isInvited(email()))) return { status: u && u.exists() ? "revoked" : "notInvited", email: email() };
+      if (!u || !u.exists() || !u.data().familyId) return { status: "noFamily" };
       famId = u.data().familyId;
       const f = await getDoc(doc(db, "families", famId));
       if (!f.exists()) return { status: "noFamily" };
@@ -60,6 +67,12 @@ try {
     },
     async saveKid(id, paths) { await updateDoc(doc(db, "families", famId, "kids", id), { ...paths, updatedAt: serverTimestamp() }); },
     async setPin(pin) { await updateDoc(doc(db, "families", famId), { pin: pin || null }); },
+    // Not invited: remove the sign-in that Google just created (new person), or only sign out (existing family).
+    async reject(deleteAccount) {
+      if (unwatch) unwatch(); unwatch = null; famId = null;
+      if (deleteAccount) { try { await A.deleteUser(auth.currentUser); return; } catch (e) {} }
+      await A.signOut(auth);
+    },
     async deleteKid(id) { await deleteDoc(doc(db, "families", famId, "kids", id)); },
     async exportAll() {
       const f = await getDoc(doc(db, "families", famId)), ks = await getDocs(kidsCol());
