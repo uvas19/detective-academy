@@ -1,6 +1,7 @@
 {
   "projects": {
-    "dev": "detective-academy-34693"
+    "dev": "detective-academy-34693",
+    "staging": "hindi-tutor-57afc"
   },
   "targets": {},
   "etags": {}
