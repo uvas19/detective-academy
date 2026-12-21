@@ -61,6 +61,27 @@ body.gated .nav,body.gated .chips{display:none}
 .pic.recap{max-width:560px;margin:4px 0 16px}
 .read.big .pic figcaption{font-size:18px}
 </style>
+<style>
+.stchip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.st-secure{background:#d6f2ea;color:#0b5c4c}.st-prac{background:#fff1c7;color:#7a5200}.st-att{background:#fde0da;color:#8a2a17}.st-new{background:#e6edf2;color:#3b4b57}.st-used{background:#ece6fb;color:#4b3591}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.statrow div{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 2px 0 var(--line)}.statrow b{display:block;font:800 30px "Baloo 2",sans-serif}.statrow span{font-size:14px;color:var(--soft)}
+.para{font-size:18px;line-height:1.6}.attn li{margin:.5em 0;line-height:1.5}
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}.skillgrid .wide{grid-column:1/-1}
+.srow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ctab{width:100%;border-collapse:collapse}.ctab td{padding:6px 4px;vertical-align:middle}.pbar{height:12px;border-radius:6px;background:var(--line);min-width:90px}.pbar i{display:block;height:100%;border-radius:6px;background:var(--sea)}
+.wchart{width:100%;height:auto;color:var(--ink)}
+.wbank{width:100%;border-collapse:collapse;margin-top:10px}.wbank th,.wbank td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.khero{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;text-align:center}.khero .big{display:block;font:800 44px "Baloo 2",sans-serif;color:var(--coral)}
+.kskills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.kskill{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 2px 0 var(--line)}.kskill b{font:800 20px "Baloo 2",sans-serif}
+.lvl{display:flex;gap:2px;margin-top:4px}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.flip{min-height:110px;border-radius:16px;background:var(--card);box-shadow:0 2px 0 var(--line);padding:12px;text-align:center;color:var(--ink)}
+.flip .front{display:flex;flex-direction:column;align-items:center;gap:4px}.flip .front b{font:800 clamp(16px,1.9vw,22px) "Baloo 2",sans-serif;overflow-wrap:anywhere}.flip .back{display:none;font-size:16px}
+.flip.flipped{background:var(--foam)}.flip.flipped .front{display:none}.flip.flipped .back{display:block}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.tool{display:flex;gap:10px;background:var(--card);border-radius:16px;padding:12px;box-shadow:0 2px 0 var(--line)}
+@media print{.top,.tabs,.noprint,.actions,#toast,#pop{display:none!important}body{background:#fff}.card,.statrow div{box-shadow:none;border:1px solid #ccc}.learn details{display:none}}
+</style>
 <header class="top"><div class="wrap">
   <button class="brand" data-act="go" data-v="home" aria-label="Detective Academy home">
     <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path d="M16 12h8l3 24H13z" fill="#fff"/><path d="M16 20h8M15 28h10" stroke="#e85a43" stroke-width="3"/><rect x="15" y="6" width="10" height="6" rx="1" fill="#ffc23c"/><path d="M14 6h12l-6-4z" fill="#e85a43"/></svg>
@@ -69,6 +90,7 @@ body.gated .nav,body.gated .chips{display:none}
   <nav class="nav" aria-label="Main">
     <button data-act="go" data-v="home">Home</button>
     <button data-act="go" data-v="board">Case Board</button>
+    <button data-act="go" data-v="skills">My Skills</button>
     <button data-act="go" data-v="chest">Treasure Chest</button>
     <button data-act="go" data-v="parent">Grown-ups</button>
   </nav>
@@ -1152,7 +1174,7 @@ function fresh() {
   return { v: 1, pin: null, ch: {}, xp: 0, spent: 0, goal: "r5", rewards: DEFAULT_REWARDS.map((r) => ({ ...r })), claims: [], streak: { count: 0, last: null, grace: null }, override: null, starMark: 80, badges: {}, sharp: 0 };
 }
 let S = fresh();
-let U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "writing", big: false };
+let U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "learning", big: false };
 let loaded = false, store = "none", dbDoc = null, saveTimer = null, saving = false, again = false;
 
 // ---------- icons ----------
@@ -1321,7 +1343,7 @@ function render() {
   chips();
   hidePop();
   const v = U.view;
-  $("#view").innerHTML = v === "play" ? viewPlay() : v === "board" ? viewBoard() : v === "chest" ? viewChest() : v === "parent" ? viewParent() : viewHome();
+  $("#view").innerHTML = v === "play" ? viewPlay() : v === "board" ? viewBoard() : v === "skills" ? viewSkills() : v === "chest" ? viewChest() : v === "parent" ? viewParent() : viewHome();
   if (v === "play") afterPlay();
   try { self.claude?.hot?.snapshot?.(() => ({ view: U.view, idx: U.idx, step: U.step })); } catch (e) {}
 }
@@ -1403,7 +1425,7 @@ function viewPlay() {
     ${stepHTML(c, r, step)}</section></div>`;
 }
 function stepHTML(c, r, step) {
-  if (step === "recap") return `<h1>${esc(c.title)}</h1>${recapPic(c)}<div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>${c.notebookFirst ? "Today you'll learn new words and grammar, practice breaking long words, then write your Case Report and name the culprit BEFORE you read the final chapter!" : "Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook."}</p><div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
+  if (step === "recap") return `<h1>${esc(c.title)}</h1>${recapPic(c)}<div class="rule"><b>Story so far:</b> ${esc(c.recap)}</div><p>${c.notebookFirst ? "Today you'll learn new words and grammar, practice breaking long words, then write your Case Report and name the culprit BEFORE you read the final chapter!" : "Today you'll learn 6 new words and one grammar idea, practice breaking long words, read the chapter, pass the Detective Quiz, and write in your notebook."}</p>${recapReview(c)}`;
   if (step === "words") {
     const cards = c.words.map((w) => `<div class="wcard"><h3>${esc(w.w)} <button class="spk" data-act="say" data-t="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">${icon("spk", 18)} Hear</button></h3><div class="small muted">${esc(w.s.split("|").join(" \u00b7 "))}</div><div>${esc(w.m)}</div></div>`).join("");
     const items = c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) }));
@@ -1482,7 +1504,7 @@ function isRight(it, val) {
   if (it.t === "text") return it.a.some((a) => norm(a, it.exact) === norm(val, it.exact));
   return false;
 }
-function itemsFor(key) { const c = CH[U.idx]; return key === "words" ? c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) })) : key === "grammar" ? c.grammar.items : c.quiz; }
+function itemsFor(key) { const c = CH[U.idx]; if (key === "review") return reviewItems(c); return key === "words" ? c.wordFill.map((f) => ({ t: "fill", q: f.q, a: f.a, o: c.words.map((w) => w.w) })) : key === "grammar" ? c.grammar.items : c.quiz; }
 function check(key) {
   const items = itemsFor(key), st = U.items[key];
   const missing = st.s.some((x, k) => !x.ok && !x.rev && (x.val == null || x.val === ""));
@@ -1495,8 +1517,9 @@ function check(key) {
   });
   if (st.first == null) {
     st.first = firstRight;
-    const r = rec(CH[U.idx].id), sk = key === "words" ? "vocab" : key === "grammar" ? "grammar" : "comp";
+    const r = rec(CH[U.idx].id), sk = key === "words" ? "vocab" : key === "grammar" ? "grammar" : key === "review" ? "review" : "comp";
     r.sk[sk] = [firstRight, items.length];
+    r.it = r.it || {}; r.it[key] = st.s.map((x) => (x.ok && x.tries === 0 ? 1 : 0));
     if (key === "quiz") {
       r.quizFirst = Math.round((firstRight / items.length) * 100);
       const proveFirst = items.filter((it, k) => it.t === "prove" && st.s[k].ok && st.s[k].tries === 0).length;
@@ -1535,6 +1558,8 @@ function brkCheck(k) {
   if (got.length === want.length && got.every((v, j) => v === want[j])) { x.ok = true; say(chunksText(w)); }
   else { x.tries++; if (x.tries >= 3) x.rev = true; }
   const r = rec(c.id); const done = st.filter((y) => y.ok && y.tries === 0).length;
+  r.it = r.it || {}; r.it.breaker = r.it.breaker || st.map(() => null);
+  if (r.it.breaker[k] == null) { r.it.breaker[k] = x.ok && x.tries === 0 ? 1 : 0; save(); }
   r.sk.breaker = [done, st.length];
   if (first) save();
   render();
@@ -1576,7 +1601,7 @@ function viewParent() {
   if (CLOUD && ROLE === "kid") return kidDeviceInfo();
   if (!S.pin) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><p>Set a 4-digit PIN so only grown-ups can approve writing and rewards.</p><form data-form="setpin"><label for="pin1">New PIN</label><br><input id="pin1" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required style="width:160px"><div class="actions"><button class="btn">Save PIN</button></div></form></div>`;
   if (!U.parentOk) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><form data-form="pin"><label for="pin2">Enter your PIN</label><br><input id="pin2" inputmode="numeric" maxlength="4" type="password" required style="width:160px"><div class="actions"><button class="btn">Open</button></div></form></div>`;
-  const tabs = [["writing", "Writing to review"], ["claims", "Reward requests"], ["rewards", "Rewards"], ["progress", "Progress"], ["settings", "Settings"]].concat(CLOUD ? [["family", "Family"]] : []);
+  const tabs = [["learning", "What " + (CLOUD && KID ? KID.name : "they") + " learned"], ["writing", "Writing to review"], ["claims", "Reward requests"], ["rewards", "Rewards"], ["progress", "Progress"], ["settings", "Settings"]].concat(CLOUD ? [["family", "Family"]] : []);
   const pendW = CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "pending").length;
   const pendC = S.claims.filter((c) => c.status === "pending").length;
   return `<h1>Grown-ups${CLOUD && KID ? ` <span class="small muted">\u00b7 viewing ${esc(KID.name)}</span>` : ""}</h1><div class="tabs">${tabs.map((t) => `<button data-act="ptab" data-v="${t[0]}" aria-current="${U.ptab === t[0]}">${t[1]}${t[0] === "writing" && pendW ? ` (${pendW})` : ""}${t[0] === "claims" && pendC ? ` (${pendC})` : ""}</button>`).join("")}<button data-act="plock">Lock</button></div><div class="card">${parentTab()}</div>`;
@@ -1592,6 +1617,7 @@ function kidDeviceInfo() {
 function parentTab() {
   const t = U.ptab;
   if (t === "family" && CLOUD) return familyTab();
+  if (t === "learning") return learningTab();
   if (t === "writing") {
     const list = CH.filter((c) => peek(c.id).writing);
     if (!list.length) return `<p class="muted">No notebook entries yet.</p>`;
@@ -1748,7 +1774,7 @@ async function openKid(k) {
   }
   syncedK = kidView(S); syncedP = k.parent ? parentView(overlay(k.state, k.parent)) : parentView(S);
   G = null; loaded = true; remoteQ = null;
-  U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "writing", big: false };
+  U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "learning", big: false };
   ls(KIDKEY, k.id);
   try { B.watchKid(k.id, onRemote); } catch (e) {}
   render(); scrollTo(0, 0);
@@ -1907,6 +1933,180 @@ async function cloudSubmit(f, el) {
   }
 }
 
+
+// ---------- learning summary (grown-ups) and My Skills (kids) ----------
+// Everything here is worked out on the device from content tags + first-try results. Nothing new is stored
+// except one 0/1 per question (r.it), and nothing is sent anywhere.
+const STD = { vocab: "L.4.4, L.4.6", breaker: "RF.4.3a", recall: "RL.4.1", inference: "RL.4.1, RL.4.3", evidence: "RL.4.1, RI.4.1", sequence: "RL.4.3, RL.4.5", writing: "W.4.3, W.4.10" };
+const GSTD = (t) => /quotation/i.test(t) ? "L.4.2b" : /comma/i.test(t) ? "L.4.2" : /their/i.test(t) ? "L.4.1g" : /sentence|predicate|fragment|run-on/i.test(t) ? "L.4.1f" : /possessive/i.test(t) ? "L.4.2" : "L.4.1";
+const CHECKPOINT = /checkpoint|on your own/i;
+const QT = { recall: "Remembering details", inference: "Reading between the lines", evidence: "Finding proof in the text", sequence: "Putting events in order" };
+const qType = (it) => it.t === "prove" ? "evidence" : it.t === "order" ? "sequence" : /\b(why|mean|lesson|motive|how could|think|suspicious|important|explain)\b/i.test(it.q) ? "inference" : "recall";
+const STATUS = { secure: ["Secure", "st-secure"], practicing: ["Practicing", "st-prac"], attention: ["Needs practice", "st-att"], introduced: ["New", "st-new"] };
+const isoDay = (d) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); };
+
+// Spaced review: 2-3 quick questions per chapter that bring back earlier words and grammar.
+function reviewItems(c) {
+  const i = CH.indexOf(c); if (i < 1) return [];
+  const out = [], weekend = /Saturday|Sunday/.test(c.weekday);
+  const wordFrom = (j, salt) => { const p = CH[j], f = p.wordFill[(c.day * 7 + salt) % p.wordFill.length]; return { t: "fill", q: f.q, a: f.a, o: p.words.map((w) => w.w), src: p.id, kind: "word" }; };
+  out.push(wordFrom(Math.max(0, i - 2), 1));
+  let gj = i >= 3 ? i - 3 : i - 1;
+  if (CHECKPOINT.test(CH[gj].grammar.title)) gj = Math.max(0, gj - 1);
+  const g = CH[gj], gi = g.grammar.items[(c.day * 5) % g.grammar.items.length];
+  out.push({ ...gi, src: g.id, kind: "grammar" });
+  if (i >= 5 && !weekend) out.push(wordFrom(i - 5, 3));
+  return out;
+}
+function recapReview(c) {
+  const rv = reviewItems(c);
+  if (!rv.length) return `<div class="actions"><button class="btn" data-act="next">Let's go</button></div>`;
+  return `<h2 class="sec">Quick review</h2><p class="muted">Do you remember these from earlier days? Detectives never forget a clue!</p>${itemsHTML("review", rv)}`;
+}
+function statusOf(res, taught = true) {
+  if (!res.length) return taught ? "introduced" : null;
+  const ok = res.filter((x) => x[1]).length, miss = res.length - ok, last = res[res.length - 1][1];
+  if (new Set(res.filter((x) => x[1]).map((x) => x[0])).size >= 2 && last) return "secure";
+  if (miss >= 2 || (!last && res.length >= 2)) return "attention";
+  return "practicing";
+}
+const chip = (s) => `<span class="stchip ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
+const pct = (a, n) => (n ? Math.round((a / n) * 100) : 0);
+const stemHit = (text, w) => { const st = w.toLowerCase().slice(0, Math.max(4, w.length - 2)); return (text.toLowerCase().match(/[a-z]+/g) || []).some((t) => t.startsWith(st)); };
+
+function learning() {
+  const wmap = {}, words = [], gram = {}, brk = [], comp = { recall: [0, 0], inference: [0, 0], evidence: [0, 0], sequence: [0, 0] }, entries = [];
+  CH.forEach((c, i) => {
+    const r = peek(c.id), it = r.it || {};
+    if (!r.done && !(r.step > 1)) return;
+    for (const w of c.words) { wmap[w.w] = { w: w.w, m: w.m, s: w.s, c, res: [] }; words.push(wmap[w.w]); }
+    if (it.words) c.wordFill.forEach((f, k) => { if (it.words[k] != null && wmap[f.a]) wmap[f.a].res.push([c.id, it.words[k]]); });
+    else if (r.sk && r.sk.vocab) { const [a, n] = r.sk.vocab; c.words.forEach((w) => wmap[w.w].res.push([c.id, a / n >= 0.8 ? 1 : 0])); }
+    if (!CHECKPOINT.test(c.grammar.title)) {
+      const g = gram[c.id] = { title: c.grammar.title, rule: c.grammar.rule, c, std: GSTD(c.grammar.title), res: [] };
+      const src = it.grammar ? [it.grammar.filter(Boolean).length, it.grammar.length] : r.sk && r.sk.grammar;
+      if (src && src[1]) g.res.push([c.id, src[0] / src[1] >= 0.8 ? 1 : 0]);
+    }
+    if (!CHECKPOINT.test(c.breaker.title)) {
+      const b = { title: c.breaker.title, c, res: [], sample: c.breaker.words.slice(0, 3).map((x) => x.split("|").join("\u00b7")) };
+      const src = r.sk && r.sk.breaker; if (src && src[1] && r.done) b.res.push([c.id, src[0] / src[1] >= 0.8 ? 1 : 0]);
+      brk.push(b);
+    }
+    if (it.quiz) c.quiz.forEach((q, k) => { if (it.quiz[k] == null) return; const t = qType(q); comp[t][0] += it.quiz[k]; comp[t][1]++; });
+    if (r.writing && r.writing.text) entries.push({ c, i, text: r.writing.text, n: r.writing.words || words(r.writing.text), target: c.notebook.target, status: r.writing.status || "pending", date: r.doneDate || r.writing.date || "" });
+  });
+  // spaced review results count toward the word or concept they came from
+  CH.forEach((c) => { const it = (peek(c.id).it || {}).review; if (!it) return; reviewItems(c).forEach((q, k) => { if (it[k] == null) return; if (q.kind === "word" && wmap[q.a]) wmap[q.a].res.push([c.id, it[k]]); if (q.kind === "grammar" && gram[q.src]) gram[q.src].res.push([c.id, it[k]]); }); });
+  // using a concept in later writing counts as showing it
+  for (const g of Object.values(gram)) {
+    const later = entries.filter((e) => e.i > CH.indexOf(g.c));
+    const re = /quotation/i.test(g.title) ? /["\u201c\u201d][^"\u201c\u201d]+["\u201c\u201d]/ : /comma/i.test(g.title) ? /\w+, \w+,? (and|or) \w+/i : /run-on|compound/i.test(g.title) ? /\w, (and|but|so) \w/i : null;
+    const hit = re && later.find((e) => re.test(e.text));
+    if (hit) g.res.push([hit.c.id, 1]);
+  }
+  words.forEach((w) => { w.status = statusOf(w.res); w.used = entries.some((e) => e.i >= CH.indexOf(w.c) && stemHit(e.text, w.w)); });
+  Object.values(gram).forEach((g) => (g.status = statusOf(g.res)));
+  brk.forEach((b) => (b.status = statusOf(b.res)));
+  const done = CH.filter((c) => peek(c.id).done);
+  const avg = (a) => (a.length ? Math.round(a.reduce((s, e) => s + e.n, 0) / a.length) : 0);
+  const wr = { entries, first: avg(entries.slice(0, 3)), last: avg(entries.slice(-3)), total: entries.reduce((s, e) => s + e.n, 0),
+    longest: entries.reduce((m, e) => Math.max(m, e.n), 0), onTarget: entries.filter((e) => e.n >= e.target).length,
+    approved: entries.filter((e) => e.status === "approved").length, reused: words.filter((w) => w.used) };
+  return { words, gram: Object.values(gram), brk, comp, wr, done };
+}
+
+function weekParagraph(L, name) {
+  const since = isoDay(new Date(Date.now() - 6 * 864e5));
+  const wk = L.done.filter((c) => (peek(c.id).doneDate || "") >= since);
+  const set = wk.length ? wk : L.done;
+  if (!set.length) return `${esc(name)} hasn't finished a chapter yet. This page fills in as chapters are completed.`;
+  const ws = L.words.filter((w) => set.includes(w.c)), gs = L.gram.filter((g) => set.includes(g.c));
+  const sec = L.gram.filter((g) => g.status === "secure").map((g) => g.title.toLowerCase());
+  const ents = L.wr.entries.filter((e) => set.includes(e.c));
+  const list = (a) => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  let p = `${esc(name)} finished ${set.length} chapter${set.length > 1 ? "s" : ""} ${wk.length ? "this week" : "so far"} and met ${ws.length} new words, including <i>${ws.slice(0, 4).map((w) => esc(w.w)).join("</i>, <i>")}</i>. `;
+  if (gs.length) p += `Grammar practiced: ${esc(list(gs.map((g) => g.title.toLowerCase())))}. `;
+  if (sec.length) p += `Secure so far: ${esc(list(sec.slice(0, 3)))}. `;
+  if (ents.length) p += `Notebook entries averaged ${avgN(ents)} words${L.wr.entries.length >= 4 ? ` (her first three averaged ${L.wr.first}; the latest three average ${L.wr.last})` : ""}. `;
+  if (L.wr.reused.length) p += `She has used ${L.wr.reused.length} taught word${L.wr.reused.length > 1 ? "s" : ""} in her own writing, like <i>${esc(L.wr.reused[L.wr.reused.length - 1].w)}</i>.`;
+  return p.replace(/\bher\b/g, "their").replace(/\bShe\b/g, esc(name)); // neutral wording for any child
+}
+const avgN = (a) => (a.length ? Math.round(a.reduce((s, e) => s + e.n, 0) / a.length) : 0);
+
+function attentionList(L, name) {
+  const out = [], n = esc(name);
+  L.words.filter((w) => w.status === "attention").slice(0, 3).forEach((w) => out.push(`<b>Word: ${esc(w.w)}.</b> Ask ${n} what it means, then take turns using it in a sentence about your day. <span class="muted">(It means: ${esc(w.m)}.)</span>`));
+  L.gram.filter((g) => g.status === "attention").slice(0, 2).forEach((g) => out.push(`<b>Grammar: ${esc(g.title)}.</b> Make up one example together, then hunt for one in a book or a cereal box.`));
+  const tips = { inference: `Ask one "why" question after reading: why did a character do that?`, evidence: `Ask "How do you know? Show me the sentence that proves it."`, sequence: `Ask ${n} to retell the chapter in three steps: first, then, finally.`, recall: `Ask ${n} for the three most important details from today's chapter.` };
+  for (const [t, [a, k]] of Object.entries(L.comp)) if (k >= 3 && pct(a, k) < 60) out.push(`<b>Reading: ${QT[t].toLowerCase()}</b> (${pct(a, k)}% on the first try). ${tips[t]}`);
+  const recent = L.wr.entries.slice(-3);
+  if (recent.length >= 2 && recent.filter((e) => e.n < e.target).length >= 2) out.push(`<b>Writing length.</b> Recent notebook entries are under their target. Try "say it, then write it": ${n} tells you the answer out loud first, then writes it down.`);
+  return out.slice(0, 5);
+}
+function writingChart(entries) {
+  if (!entries.length) return `<p class="muted small">No notebook entries yet.</p>`;
+  const W = 640, H = 200, max = Math.max(60, ...entries.map((e) => Math.max(e.n, e.target))) * 1.1, bw = Math.min(40, (W - 40) / entries.length - 8);
+  const y = (v) => H - 24 - (v / max) * (H - 40);
+  const bars = entries.map((e, k) => { const x = 30 + k * ((W - 40) / entries.length); return `<rect x="${x}" y="${y(e.n)}" width="${bw}" height="${H - 24 - y(e.n)}" rx="4" fill="${e.n >= e.target ? "#2f9e8f" : "#ffc23c"}"><title>Day ${e.c.day}: ${e.n} words (target ${e.target})</title></rect><line x1="${x - 3}" x2="${x + bw + 3}" y1="${y(e.target)}" y2="${y(e.target)}" stroke="#e85a43" stroke-width="3"/><text x="${x + bw / 2}" y="${H - 8}" font-size="12" text-anchor="middle" fill="currentColor">${e.c.day}</text><text x="${x + bw / 2}" y="${y(e.n) - 4}" font-size="12" text-anchor="middle" fill="currentColor">${e.n}</text>`; }).join("");
+  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Words written per notebook entry, by day, with each day's target">${bars}</svg><p class="small muted">Bars: words written each day (teal = met the target, yellow = under). Red line: that day's target.</p>`;
+}
+
+function learningTab() {
+  const L = learning(), name = KID ? KID.name : "Your detective", attn = attentionList(L, name);
+  const cnt = (a, s) => a.filter((x) => x.status === s).length;
+  const compRows = Object.entries(L.comp).map(([t, [a, k]]) => `<tr><td>${QT[t]}<div class="small muted">${STD[t]}</div></td><td>${k ? `<div class="pbar"><i style="width:${pct(a, k)}%"></i></div>` : ""}</td><td>${k ? `${pct(a, k)}% <span class="small muted">(${a}/${k})</span>` : `<span class="muted small">Not enough yet</span>`}</td></tr>`).join("");
+  const wordRows = L.words.map((w) => `<tr data-wb="${esc((w.w + " " + w.m).toLowerCase())}"><td><b>${esc(w.w)}</b> <button class="spk" data-act="say" data-t="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">${icon("spk", 16)}</button><div class="small muted">${esc(w.s.split("|").join(" \u00b7 "))}</div></td><td>${esc(w.m)}</td><td>Day ${w.c.day}</td><td>${chip(w.status)}${w.used ? ` <span class="stchip st-used">Used in writing</span>` : ""}</td></tr>`).join("");
+  return `<div class="learn">
+    <div class="actions noprint" style="justify-content:space-between"><p class="small muted" style="margin:0">Worked out from first-try answers. "Secure" means right on the first try in at least two different chapters.</p><button class="btn2" data-act="print">Print summary</button></div>
+    <div class="statrow">
+      <div><b>${L.done.length}<span class="muted">/${CH.length}</span></b><span>days done</span></div>
+      <div><b>${L.words.length}</b><span>words taught</span></div>
+      <div><b>${cnt(L.words, "secure")}</b><span>words secure</span></div>
+      <div><b>${L.gram.length}</b><span>grammar concepts</span></div>
+      <div><b>${L.wr.last || 0}</b><span>avg words, latest notebooks</span></div>
+      <div><b>${S.streak.count || 0}</b><span>day streak</span></div>
+    </div>
+    <h3 class="sec">${L.done.length && L.done.some((c) => (peek(c.id).doneDate || "") >= isoDay(new Date(Date.now() - 6 * 864e5))) ? "This week" : "So far"}</h3><p class="para">${weekParagraph(L, name)}</p>
+    <h3 class="sec">Worth a few minutes together</h3>
+    ${attn.length ? `<ul class="attn">${attn.map((a) => `<li>${a}</li>`).join("")}</ul>` : `<p class="muted">Nothing stands out right now. Keep going!</p>`}
+    <div class="skillgrid">
+      <section class="card"><h3>Vocabulary <span class="small muted">${STD.vocab}</span></h3><p>${chip("secure")} ${cnt(L.words, "secure")} &nbsp; ${chip("practicing")} ${cnt(L.words, "practicing")} &nbsp; ${chip("attention")} ${cnt(L.words, "attention")} &nbsp; ${chip("introduced")} ${cnt(L.words, "introduced")}</p><p class="small muted">${L.wr.reused.length} taught words used in ${esc(name)}'s own writing${L.wr.reused.length ? `: ${L.wr.reused.slice(-6).map((w) => esc(w.w)).join(", ")}` : ""}.</p></section>
+      <section class="card"><h3>Grammar</h3>${L.gram.map((g) => `<div class="srow"><span>${esc(g.title)} <span class="small muted">${g.std}</span></span>${chip(g.status)}</div>`).join("") || `<p class="muted">Nothing yet.</p>`}</section>
+      <section class="card"><h3>Word Breaker <span class="small muted">${STD.breaker}</span></h3>${L.brk.map((b) => `<div class="srow"><span>${esc(b.title)} <span class="small muted">${esc(b.sample.join(", "))}</span></span>${chip(b.status)}</div>`).join("") || `<p class="muted">Nothing yet.</p>`}</section>
+      <section class="card"><h3>Reading comprehension</h3><table class="ctab">${compRows}</table><p class="small muted">First-try results on Detective Quiz questions, by question type.</p></section>
+      <section class="card wide"><h3>Writing <span class="small muted">${STD.writing}</span></h3>${writingChart(L.wr.entries)}
+        <p>${L.wr.entries.length} entries \u00b7 ${L.wr.total} words in all \u00b7 longest ${L.wr.longest} \u00b7 met the target ${L.wr.onTarget} of ${L.wr.entries.length} \u00b7 approved ${L.wr.approved}</p>
+        <details><summary>Read every entry</summary>${L.wr.entries.map((e) => `<div class="item"><div class="small muted">Day ${e.c.day}: ${esc(e.c.title)} \u00b7 ${e.n} words (target ${e.target}) \u00b7 ${esc(e.status)}</div><p>${esc(e.text)}</p></div>`).join("")}</details></section>
+    </div>
+    <h3 class="sec">Word bank</h3>
+    <input id="wbq" class="noprint" placeholder="Search words or meanings" aria-label="Search the word bank" style="width:min(360px,100%)">
+    <table class="wbank"><thead><tr><th>Word</th><th>Meaning</th><th>Taught</th><th>Status</th></tr></thead><tbody>${wordRows || `<tr><td colspan="4" class="muted">No words yet.</td></tr>`}</tbody></table>
+  </div>`;
+}
+
+// Kid-facing: no "needs practice" list, everything framed as progress.
+const KIDSKILL = (title, sub, lvl, ic) => `<div class="kskill">${icon(ic, 40)}<div><b>${title}</b><div class="small">${sub}</div><div class="lvl" aria-label="Level ${lvl} of 3">${[1, 2, 3].map((n) => STAR(n <= lvl, 20)).join("")}</div></div></div>`;
+function viewSkills() {
+  const L = learning(), name = KID ? KID.name : "";
+  const known = L.words.filter((w) => w.status === "secure" || w.status === "practicing").length;
+  const lv = (x, a, b, c) => (x >= c ? 3 : x >= b ? 2 : x >= a ? 1 : 0);
+  const compAll = Object.values(L.comp).reduce((s, [a, k]) => [s[0] + a, s[1] + k], [0, 0]);
+  const tools = L.gram.map((g) => `<div class="tool">${icon("key", 26)}<div><b>${esc(g.title)}</b><div class="small">${esc((g.rule.replace(/<[^>]+>/g, "").match(/[^.]+\./) || [""])[0])}</div></div></div>`).join("");
+  const cards = L.words.map((w) => { const s = w.status === "secure" ? 3 : w.status === "practicing" ? 2 : 1; return `<button class="flip" data-act="flip" data-t="${esc(w.w)}"><span class="front"><b>${esc(w.w)}</b><span class="lvl">${[1, 2, 3].map((n) => STAR(n <= s, 14)).join("")}</span>${w.status === "attention" ? `<span class="small">Practice me!</span>` : ""}</span><span class="back">${esc(w.m)}</span></button>`; }).join("");
+  return `<h1>${name ? `Detective ${esc(name)}'s` : "My"} Skills</h1>
+    <div class="khero card"><div><b class="big">${L.words.length}</b><span>words found</span></div><div><b class="big">${L.gram.length}</b><span>grammar tools</span></div><div><b class="big">${L.wr.total}</b><span>words written</span></div><div><b class="big">${L.done.length}</b><span>cases worked</span></div></div>
+    <div class="kskills">
+      ${KIDSKILL("Word Collector", `${known} words you know well`, lv(known, 5, 20, 50), "book")}
+      ${KIDSKILL("Grammar Toolkit", `${L.gram.filter((g) => g.status === "secure").length} tools mastered`, lv(L.gram.filter((g) => g.status !== "attention").length, 2, 5, 9), "key")}
+      ${KIDSKILL("Word Breaker", `${L.brk.filter((b) => b.status === "secure" || b.status === "practicing").length} breaking tricks`, lv(L.brk.filter((b) => b.res.some((x) => x[1])).length, 2, 6, 10), "flash")}
+      ${KIDSKILL("Reading Detective", compAll[1] ? `${pct(compAll[0], compAll[1])}% right on the first try` : "Take a quiz to start", lv(pct(compAll[0], compAll[1]) * (compAll[1] >= 5 ? 1 : 0), 50, 70, 85), "search")}
+      ${KIDSKILL("Writer", `Longest entry: ${L.wr.longest} words`, lv(L.wr.longest, 20, 40, 60), "heart")}
+    </div>
+    <h2 class="sec">My word bank</h2><p class="muted">Tap a card to flip it and hear the word. Three stars means you really know it.</p>
+    <div class="flips">${cards || `<p class="muted">Finish a chapter to fill your word bank!</p>`}</div>
+    <h2 class="sec">My detective kit: grammar tools</h2><div class="tools">${tools || `<p class="muted">Your first tool arrives with chapter 1.</p>`}</div>`;
+}
+
 // ---------- popup + toast ----------
 function hidePop() { const p = $("#pop"); if (p) p.style.display = "none"; }
 function showPop(el) {
@@ -1942,6 +2142,8 @@ document.addEventListener("click", (e) => {
   else if (a === "pick") { const st = U.items[d.k]; st.s[+d.i].val = +d.j; render(); }
   else if (a === "up" || a === "down") { const x = U.items[d.k].s[+d.i], p = +d.p, q = a === "up" ? p - 1 : p + 1; [x.val[p], x.val[q]] = [x.val[q], x.val[p]]; render(); }
   else if (a === "check") check(d.k);
+  else if (a === "print") { window.print(); }
+  else if (a === "flip") { b.classList.toggle("flipped"); say(d.t); }
   else if (a === "cut") { const x = U.brk[CH[U.idx].id][+d.i], p = +d.p; x.cuts = x.cuts.includes(p) ? x.cuts.filter((v) => v !== p) : x.cuts.concat(p); render(); }
   else if (a === "brkcheck") brkCheck(+d.i);
   else if (a === "starter") { const nb = $("#nb"); if (nb && !nb.value.trim()) { nb.value = CH[U.idx].notebook.starter.replace(/___/g, "..."); nb.dispatchEvent(new Event("input", { bubbles: true })); } nb && nb.focus(); }
@@ -1962,6 +2164,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   const el = e.target, d = el.dataset;
+  if (el.id === "wbq") { const q = el.value.trim().toLowerCase(); document.querySelectorAll("tr[data-wb]").forEach((tr) => { tr.hidden = q && !tr.dataset.wb.includes(q); }); return; }
   if (el.id === "nb") {
     const c = CH[U.idx], n = words(el.value), min = Math.ceil(c.notebook.target * 0.5);
     $("#wc").innerHTML = `<b>${n}</b> / ${c.notebook.target} words`; $("#wcbar").style.width = Math.min(100, (n / c.notebook.target) * 100) + "%";
