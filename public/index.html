@@ -50,6 +50,7 @@ body.gated .nav,body.gated .chips{display:none}
 .avapick input{position:absolute;opacity:0}.avapick label{cursor:pointer;border-radius:50%;padding:3px;border:3px solid transparent}
 .avapick label:has(input:checked){border-color:var(--coral)}.avapick label:has(input:focus-visible){outline:3px solid var(--coral)}
 .kidrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.paircode{font:800 clamp(40px,9vw,64px) "Baloo 2",monospace;letter-spacing:.12em;text-align:center;margin:18px 0;color:var(--deep);background:var(--foam);border-radius:18px;padding:10px}
 </style>
 <style>
 .pic{margin:22px 0 26px;border-radius:20px;overflow:hidden;background:var(--foam);box-shadow:0 2px 0 var(--line)}
@@ -1562,7 +1563,7 @@ function submitNotebook() {
   const c = CH[U.idx], r = rec(c.id), text = ($("#nb") || {}).value || "";
   if (words(text) < Math.ceil(c.notebook.target * 0.5)) return;
   const again = !!r.writing;
-  r.writing = { text, words: words(text), status: "pending", date: today(), note: (r.writing && r.writing.note) || "" };
+  r.writing = { text, words: words(text), status: "pending", date: today(), at: new Date().toISOString(), note: (r.writing && r.writing.note) || "" };
   delete r.draft;
   save();
   if (r.done) { toast("Sent again. Nice fixing!"); U.step = stepsFor(c).length - 1; render(); scrollTo(0, 0); return; }
@@ -1572,12 +1573,21 @@ function submitNotebook() {
 
 // ---------- parent ----------
 function viewParent() {
+  if (CLOUD && ROLE === "kid") return kidDeviceInfo();
   if (!S.pin) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><p>Set a 4-digit PIN so only grown-ups can approve writing and rewards.</p><form data-form="setpin"><label for="pin1">New PIN</label><br><input id="pin1" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required style="width:160px"><div class="actions"><button class="btn">Save PIN</button></div></form></div>`;
   if (!U.parentOk) return `<div class="card" style="max-width:520px"><h1>Grown-ups</h1><form data-form="pin"><label for="pin2">Enter your PIN</label><br><input id="pin2" inputmode="numeric" maxlength="4" type="password" required style="width:160px"><div class="actions"><button class="btn">Open</button></div></form></div>`;
   const tabs = [["writing", "Writing to review"], ["claims", "Reward requests"], ["rewards", "Rewards"], ["progress", "Progress"], ["settings", "Settings"]].concat(CLOUD ? [["family", "Family"]] : []);
   const pendW = CH.filter((c) => peek(c.id).writing && peek(c.id).writing.status === "pending").length;
   const pendC = S.claims.filter((c) => c.status === "pending").length;
   return `<h1>Grown-ups${CLOUD && KID ? ` <span class="small muted">\u00b7 viewing ${esc(KID.name)}</span>` : ""}</h1><div class="tabs">${tabs.map((t) => `<button data-act="ptab" data-v="${t[0]}" aria-current="${U.ptab === t[0]}">${t[1]}${t[0] === "writing" && pendW ? ` (${pendW})` : ""}${t[0] === "claims" && pendC ? ` (${pendC})` : ""}</button>`).join("")}<button data-act="plock">Lock</button></div><div class="card">${parentTab()}</div>`;
+}
+function kidDeviceInfo() {
+  return `<div class="card" style="max-width:620px"><h1>Grown-ups</h1>
+    <p>This is a kid device for <b>${esc(KIDS.map((k) => k.name).join(" and "))}</b>${FAM.deviceName ? ` (${esc(FAM.deviceName)})` : ""}.</p>
+    <p>To review writing, approve rewards or unlock a day, open Detective Academy on <b>your own phone or computer</b> and sign in with Google. Approvals show up here by themselves.</p>
+    <p class="small muted">For safety, kid devices can't approve anything, even with the PIN.</p>
+    <h3 class="sec">Remove this device</h3><p class="small muted">Signs this device out and erases everything saved on it. You'd need a new code to pair it again.</p>
+    <button class="btn2" data-act="unpairself">Remove this device</button></div>`;
 }
 function parentTab() {
   const t = U.ptab;
@@ -1622,7 +1632,7 @@ function parentTab() {
 // ---------- family accounts (cloud mode) ----------
 // Active only when the page sets window.DA_CLOUD = true and a backend (cloud.js) provides window.DA_BACKEND.
 const CLOUD = !!self.DA_CLOUD;
-let B = null, FAM = null, KIDS = [], KID = null, synced = null, G = null, AUTHU = null, remoteQ = null, gateMsg = "";
+let B = null, FAM = null, KIDS = [], KID = null, syncedK = null, syncedP = null, G = null, AUTHU = null, remoteQ = null, gateMsg = "", ROLE = "parent", PAIRCODE = "", pairP = null;
 let INV = { email: "", ok: false, checking: false, rejected: "", revoked: false };
 const KIDKEY = "da-last-kid";
 const AVATARS = ["owl", "key", "flash", "heart", "book", "moon", "map", "medal", "pizza", "film"];
@@ -1643,15 +1653,51 @@ function diffPaths(a, b) {
   }
   return p;
 }
+// Kid devices may only write the child's own progress ("state"). Grown-up decisions live in a separate
+// record (families/{f}/kids/{k}/parent/main) that the database lets only a signed-in grown-up change.
+const PARENT_KEYS = ["spent", "rewards", "override", "starMark"];
+function kidView(s) {
+  const k = clone(s); delete k.pin; PARENT_KEYS.forEach((x) => delete k[x]);
+  for (const id in k.ch || {}) { const w = k.ch[id] && k.ch[id].writing; if (w) { delete w.status; delete w.note; delete w.reviewedAt; } }
+  k.claims = (k.claims || []).map((c) => ({ id: c.id, rid: c.rid, date: c.date || "", at: c.at || "" }));
+  return k;
+}
+function parentView(s) {
+  const review = {}, claims = {};
+  for (const id in s.ch || {}) { const w = s.ch[id] && s.ch[id].writing; if (w && w.status && w.status !== "pending") review[id] = { status: w.status, note: w.note || "", at: w.reviewedAt || "" }; }
+  for (const c of s.claims || []) if (c.status && c.status !== "pending") claims[c.id] = { status: c.status, cost: c.cost || 0 };
+  return { spent: s.spent || 0, rewards: clone(s.rewards), override: s.override || null, starMark: s.starMark || 80, review, claims };
+}
+function overlay(state, par) {
+  const s = merge(clone(state || {}));
+  if (!par) return s; // older profile not yet moved; the grown-up's device moves it on first open
+  s.spent = par.spent || 0; if (Array.isArray(par.rewards) && par.rewards.length) s.rewards = clone(par.rewards);
+  s.override = par.override || null; s.starMark = par.starMark || 80;
+  for (const id in s.ch) {
+    const w = s.ch[id] && s.ch[id].writing; if (!w) continue;
+    const rv = (par.review || {})[id];
+    if (rv && (!w.at || !rv.at || rv.at >= w.at)) { w.status = rv.status; w.note = rv.note; w.reviewedAt = rv.at; }
+    else { w.status = "pending"; if (rv) w.note = rv.note; }
+  }
+  s.claims = (s.claims || []).map((c) => { const pc = (par.claims || {})[c.id]; return { ...c, status: pc ? pc.status : "pending", cost: pc ? pc.cost : c.cost }; });
+  return s;
+}
+function parentDiff(a, b) {
+  const p = {};
+  for (const k of Object.keys(b)) if (JSON.stringify(a ? a[k] : undefined) !== JSON.stringify(b[k])) p[k] = b[k] === undefined ? null : b[k];
+  return p;
+}
 async function cloudFlush() {
   if (!KID || !B) return;
   if (saving) { again = true; return; }
   saving = true;
   try {
-    const now = clone(S), paths = diffPaths(synced, now), kidId = KID.id;
-    if ((now.pin || null) !== (FAM.pin || null)) { await B.setPin(now.pin); FAM.pin = now.pin; }
-    if (Object.keys(paths).length) await B.saveKid(kidId, paths);
-    if (KID && KID.id === kidId) synced = now;
+    const now = clone(S), kv = kidView(now), pv = parentView(now), kidId = KID.id;
+    if (ROLE === "parent" && (now.pin || null) !== (FAM.pin || null)) { await B.setPin(now.pin); FAM.pin = now.pin; }
+    const kp = diffPaths(syncedK, kv);
+    if (Object.keys(kp).length) await B.saveKid(kidId, kp);
+    if (ROLE === "parent") { const pp = parentDiff(syncedP, pv); if (Object.keys(pp).length) await B.saveParent(kidId, null, pp); }
+    if (KID && KID.id === kidId) { syncedK = kv; syncedP = pv; }
   } catch (e) { toast("Couldn't save just now. It will try again."); setTimeout(() => save(), 5000); }
   saving = false;
   if (again) { again = false; cloudFlush(); }
@@ -1675,16 +1721,33 @@ async function afterSignIn(pickId) {
     return gate("signin");
   }
   if (r.status === "noFamily") return gate("consent");
-  FAM = r.family; KIDS = r.kids || [];
-  if (!KIDS.length) return gate("addkid");
+  if (r.status === "unpaired") return ensurePairing();
+  FAM = r.family; KIDS = r.kids || []; ROLE = r.role || "parent";
+  if (!KIDS.length) return ROLE === "kid" ? ensurePairing() : gate("addkid");
   const want = pickId || ls(KIDKEY);
   const k = KIDS.find((x) => x.id === want);
   if (KIDS.length === 1) return openKid(KIDS[0]);
   if (pickId && k) return openKid(k);
   gate("pick");
 }
-function openKid(k) {
-  KID = k; S = merge(k.state || {}); S.pin = FAM.pin || null; synced = clone(S); G = null; loaded = true; remoteQ = null;
+async function ensurePairing() {
+  try {
+    if (!pairP) pairP = B.startPairing();
+    PAIRCODE = await pairP;
+    B.watchPairing(() => { pairP = null; PAIRCODE = ""; gate("loading"); afterSignIn(); });
+    gate("pair");
+  } catch (e) { pairP = null; gate("error", "Couldn't set up this device: " + (e && e.message ? e.message : e)); }
+}
+async function openKid(k) {
+  KID = k; S = overlay(k.state, k.parent); S.pin = FAM.pin || null;
+  if (!k.parent && ROLE === "parent") { // move an older profile's grown-up decisions into the protected record
+    const now = new Date().toISOString();
+    for (const id in S.ch) { const w = S.ch[id] && S.ch[id].writing; if (w && w.status && w.status !== "pending" && !w.reviewedAt) w.reviewedAt = now; }
+    k.parent = parentView(S);
+    try { await B.saveParent(k.id, k.parent); } catch (e) {}
+  }
+  syncedK = kidView(S); syncedP = k.parent ? parentView(overlay(k.state, k.parent)) : parentView(S);
+  G = null; loaded = true; remoteQ = null;
   U = { view: "home", idx: 0, step: 0, items: {}, brk: {}, parentOk: false, ptab: "writing", big: false };
   ls(KIDKEY, k.id);
   try { B.watchKid(k.id, onRemote); } catch (e) {}
@@ -1692,13 +1755,15 @@ function openKid(k) {
 }
 function onRemote(kid) {
   if (!KID || kid.id !== KID.id || saving) return;
-  const remote = merge(kid.state || {}); remote.pin = FAM.pin || null;
-  if (JSON.stringify(remote) === JSON.stringify(synced)) return;
-  if (Object.keys(diffPaths(synced, S)).length) return; // local edits waiting; ours wins this round
+  const remote = overlay(kid.state, kid.parent); remote.pin = FAM.pin || null;
+  const rk = kidView(remote), rp = parentView(remote);
+  if (JSON.stringify(rk) === JSON.stringify(syncedK) && JSON.stringify(rp) === JSON.stringify(syncedP)) return;
+  if (Object.keys(diffPaths(syncedK, kidView(S))).length || (ROLE === "parent" && Object.keys(parentDiff(syncedP, parentView(S))).length)) return; // local edits waiting
+  KID.state = clone(kid.state); KID.parent = kid.parent;
   if (U.view === "play") { remoteQ = remote; return; }
-  S = remote; synced = clone(remote); KID.state = clone(remote); render();
+  S = remote; syncedK = rk; syncedP = rp; render();
 }
-function applyQueued() { if (remoteQ && U.view !== "play") { S = remoteQ; synced = clone(remoteQ); remoteQ = null; } }
+function applyQueued() { if (remoteQ && U.view !== "play") { S = remoteQ; syncedK = kidView(remoteQ); syncedP = parentView(remoteQ); remoteQ = null; } }
 const avatar = (a, s = 56) => `<span class="ava" style="width:${s}px;height:${s}px">${icon(AVATARS.includes(a) ? a : "owl", Math.round(s * 0.62))}</span>`;
 
 function viewGate() {
@@ -1712,7 +1777,10 @@ function viewGate() {
     return shell(`<h1>Welcome to Detective Academy</h1>${why}<p>Detective Academy is invite-only for now. Grown-ups: enter the email address you were invited with.</p>
       <form data-form="email"><label for="em">Grown-up's email</label><br><input id="em" type="email" autocomplete="email" required value="${esc(INV.email)}" style="width:100%">
       ${INV.email && !INV.checking && !INV.ok && !INV.rejected ? `<p class="small" style="color:var(--bad)" role="alert">That email isn't on the invite list. Check the spelling, or ask the person who shared Detective Academy with you to add it.</p>` : ""}
-      <div class="actions"><button class="btn" ${INV.checking ? "disabled" : ""}>${INV.checking ? "Checking\u2026" : "Continue"}</button></div></form>`);
+      <label class="chk"><input type="checkbox" id="shared" ${B.shared ? "checked" : ""}> This is a shared or public computer: keep nothing here after I close the tab.</label>
+      <div class="actions"><button class="btn" ${INV.checking ? "disabled" : ""}>${INV.checking ? "Checking\u2026" : "Continue"}</button></div></form>
+      <h3 class="sec">Is this your child's device?</h3><p class="small muted">Kids don't sign in with Google. Set this device up for them, then pair it from a grown-up's phone or computer.</p>
+      <div class="actions"><button class="btn2" data-act="pairstart">Set up a kid device</button></div>`);
   }
   if (G === "consent") return shell(`<h1>Set up your family</h1>
     <p>Before you add your children, here is exactly what Detective Academy keeps:</p>
@@ -1729,8 +1797,12 @@ function viewGate() {
       <label class="chk"><input type="checkbox" id="c2" required> I have read what Detective Academy keeps, and I agree.</label>
       <div class="actions"><button class="btn">Create my family</button><button type="button" class="btn2" data-act="signout">Cancel and sign out</button></div>
     </form>`, 640);
+  if (G === "pair") return shell(`<h1>Pair this device</h1><p>On a grown-up's phone or computer, open Detective Academy, sign in, and go to <b>Grown-ups \u2192 Family \u2192 Kid devices</b>. Type this code there:</p>
+    <p class="paircode" aria-label="Pairing code">${esc(PAIRCODE.slice(0, 4))} ${esc(PAIRCODE.slice(4))}</p>
+    <p class="small muted">Waiting for a grown-up\u2026 The code works for 15 minutes. This page opens by itself once it's paired.</p>
+    <div class="actions"><button class="btn2" data-act="newcode">Get a new code</button><button class="btn2" data-act="pairback">I'm a grown-up</button></div>`);
   if (G === "pick") return `<div class="picker"><h1>Who's solving cases today?</h1><div class="kids">${KIDS.map((k) => `<button class="kid" data-act="pickkid" data-id="${esc(k.id)}">${avatar(k.avatar, 96)}<b>${esc(k.name)}</b><span class="small muted">Grade ${esc(k.grade)}</span></button>`).join("")}
-    <button class="kid add" data-act="gate" data-v="addkid"><span class="ava" style="width:96px;height:96px;font-size:44px">+</span><b>Add a child</b><span class="small muted">Grown-ups</span></button></div></div>`;
+    ${ROLE === "kid" ? "" : `<button class="kid add" data-act="gate" data-v="addkid"><span class="ava" style="width:96px;height:96px;font-size:44px">+</span><b>Add a child</b><span class="small muted">Grown-ups</span></button>`}</div></div>`;
   if (G === "addkid") return shell(addKidForm(true), 620);
   return "";
 }
@@ -1757,6 +1829,13 @@ function familyTab() {
       ${U.delKid === k.id ? `<form data-form="delkid" data-id="${esc(k.id)}" class="rule"><p>This erases ${esc(k.name)}'s progress, writing and rewards for good. Type <b>${esc(k.name)}</b> to confirm.</p><input id="dk" autocomplete="off" style="width:220px"> <button class="btn">Delete ${esc(k.name)}</button></form>` : ""}`).join("")}
     <div class="actions"><button class="btn2" data-act="gate" data-v="addkid">Add a child</button></div>
     ${old && old.ch && Object.keys(old.ch).length ? `<h3 class="sec">Progress saved in this browser</h3><p class="small muted">This browser still has progress from before family accounts (${Object.values(old.ch).filter((r) => r && r.done).length} days done). You can copy it into <b>${esc(KID.name)}</b>'s profile. It replaces what's there now.</p><button class="btn2" data-act="importlocal">Copy into ${esc(KID.name)}</button>` : ""}
+    <h3 class="sec">Kid devices</h3>
+    <p class="small muted">Kids should use a paired device, not your Google sign-in. A paired device can do the child's work and ask for rewards, but can't approve anything. On the child's laptop or tablet, open the app and tap <b>Set up a kid device</b>, then type the code it shows.</p>
+    <form data-form="pair" class="rule"><label for="pcode">Code from the child's device</label><br><input id="pcode" maxlength="9" autocomplete="off" style="width:180px;text-transform:uppercase" placeholder="ABCD EFGH" required>
+      <br><br><label for="pname">Name this device</label><br><input id="pname" maxlength="30" style="width:240px" placeholder="Kitchen laptop">
+      <fieldset style="border:0;padding:0;margin:12px 0"><legend>Which children use it?</legend>${KIDS.map((k) => `<label class="chk"><input type="checkbox" name="pk" value="${esc(k.id)}" ${KIDS.length === 1 || k.id === KID.id ? "checked" : ""}> ${esc(k.name)}</label>`).join("")}</fieldset>
+      <button class="btn">Pair device</button></form>
+    ${Object.entries(FAM.devices || {}).map(([u, d]) => `<div class="item kidrow"><div style="flex:1"><b>${esc(d.name || "Kid device")}</b> <span class="small muted">${esc((d.kids || []).map((id) => (KIDS.find((k) => k.id === id) || {}).name || "").filter(Boolean).join(", "))} \u00b7 paired ${esc((d.at || "").slice(0, 10))}</span></div><button class="btn2" data-act="unpair" data-id="${esc(u)}">Remove</button></div>`).join("") || `<p class="small muted">No kid devices yet.</p>`}
     <h3 class="sec">Your data</h3><p class="small muted">Download everything Detective Academy keeps about your family as a file.</p><button class="btn2" data-act="export">Download my family's data</button>
     <h3 class="sec">Delete my family</h3><p class="small muted">Erases every child, all progress and writing, your PIN and your sign-in. This can't be undone. Type DELETE to confirm.</p>
     <form data-form="delfam"><input id="df" autocomplete="off" style="width:160px" aria-label="Type DELETE"> <button class="btn2">Delete everything</button></form>
@@ -1765,11 +1844,16 @@ function familyTab() {
 async function cloudAction(a, d) {
   if (a === "signin") { INV.rejected = ""; try { await B.signIn(INV.email); } catch (e) { toast("Sign-in didn't finish. Try again."); } }
   else if (a === "newemail") { INV = { email: "", ok: false, checking: false, rejected: "", revoked: false }; render(); }
-  else if (a === "signout") { try { await cloudFlush(); } catch (e) {} ls(KIDKEY, ""); await B.signOut(); }
+  else if (a === "signout") { try { await cloudFlush(); } catch (e) {} await B.signOut(); }
   else if (a === "reload") { location.reload(); }
+  else if (a === "pairstart") { gate("loading"); ensurePairing(); }
+  else if (a === "newcode") { pairP = null; gate("loading"); ensurePairing(); }
+  else if (a === "pairback") { await B.signOut(); }
+  else if (a === "unpair") { try { await B.removeDevice(d.id); delete FAM.devices[d.id]; toast("Device removed. It can't open your family's data any more."); } catch (e) { toast("Couldn't remove: " + (e.message || e)); } render(); }
+  else if (a === "unpairself") { await B.signOut(); }
   else if (a === "gate") { if (KID) await cloudFlush(); gate(d.v); }
   else if (a === "pickkid") { if (KID) await cloudFlush(); const k = KIDS.find((x) => x.id === d.id); if (k) { const fresh = await B.getKid(k.id).catch(() => null); openKid(fresh || k); } }
-  else if (a === "switchkid") { await cloudFlush(); if (KIDS.length > 1) gate("pick"); else { U.view = "parent"; U.ptab = "family"; render(); } }
+  else if (a === "switchkid") { await cloudFlush(); if (KIDS.length > 1) gate("pick"); else { U.view = "parent"; U.ptab = ROLE === "kid" ? "writing" : "family"; render(); } }
   else if (a === "askdelkid") { U.delKid = d.id; render(); }
   else if (a === "export") {
     await cloudFlush();
@@ -1799,12 +1883,17 @@ async function cloudSubmit(f, el) {
     const name = $("#kname").value.trim().slice(0, 20); if (!name) return toast("Add a name.");
     const ava = (document.querySelector('input[name="kava"]:checked') || {}).value || "owl";
     let state = fresh(); delete state.pin;
-    if ($("#kimport") && $("#kimport").checked) { const old = local(true); if (old) { state = merge(old); if (!FAM.pin && old.pin) await B.setPin(old.pin).then(() => (FAM.pin = old.pin)); delete state.pin; } }
+    if ($("#kimport") && $("#kimport").checked) { const old = local(true); if (old) { state = merge(old); const now = new Date().toISOString(); for (const id in state.ch) { const w = state.ch[id] && state.ch[id].writing; if (w && w.status && w.status !== "pending") w.reviewedAt = now; } if (!FAM.pin && old.pin) await B.setPin(old.pin).then(() => (FAM.pin = old.pin)); delete state.pin; } }
     try {
       if (KID) await cloudFlush();
-      const k = await B.addKid({ name, grade: $("#kgrade").value, avatar: ava, track: "g4-m1", state: clone(state) });
+      const full = merge(state); const k = await B.addKid({ name, grade: $("#kgrade").value, avatar: ava, track: "g4-m1", state: kidView(full), parent: parentView(full) });
       KIDS.push(k); openKid(k); toast("Welcome, Detective " + name + "!");
     } catch (e) { toast("Couldn't add: " + (e.message || e)); }
+  } else if (f === "pair") {
+    const code = $("#pcode").value, kids = [...document.querySelectorAll('input[name="pk"]:checked')].map((x) => x.value);
+    if (!kids.length) return toast("Pick at least one child.");
+    try { const dv = await B.approvePairing(code, kids, $("#pname").value.trim() || "Kid device"); FAM.devices = FAM.devices || {}; FAM.devices[dv.uid] = { name: dv.name, kids: dv.kids, at: dv.at }; toast("Paired! That device opens by itself."); render(); }
+    catch (e) { toast(e.message || "Couldn't pair."); }
   } else if (f === "delkid") {
     const k = KIDS.find((x) => x.id === el.dataset.id);
     if (!k || $("#dk").value.trim() !== k.name) return toast("Type the name exactly to confirm.");
@@ -1841,7 +1930,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (!b) { if (!e.target.closest("#pop")) hidePop(); return; }
   const a = b.dataset.act, d = b.dataset;
-  if (CLOUD && ["signin", "newemail", "signout", "reload", "gate", "pickkid", "switchkid", "askdelkid", "export", "importlocal"].includes(a)) { cloudAction(a, d); return; }
+  if (CLOUD && ["signin", "newemail", "signout", "reload", "pairstart", "newcode", "pairback", "unpair", "unpairself", "gate", "pickkid", "switchkid", "askdelkid", "export", "importlocal"].includes(a)) { cloudAction(a, d); return; }
   if (a === "go") { U.view = d.v; render(); scrollTo(0, 0); }
   else if (a === "open") openChapter(+d.i);
   else if (a === "next") next();
@@ -1859,12 +1948,12 @@ document.addEventListener("click", (e) => {
   else if (a === "submit") submitNotebook();
   else if (a === "rewrite") { const i = CH.findIndex((c) => c.id === d.id); U.view = "play"; U.idx = i; U.step = stepIdx(CH[i], "notebook"); render(); }
   else if (a === "goal") { S.goal = d.id; save(); toast("New goal set!"); render(); }
-  else if (a === "claim") { const r = S.rewards.find((x) => x.id === d.id); if (r && avail() >= r.cost) { S.claims.push({ id: "c" + Date.now(), rid: r.id, date: today(), status: "pending" }); save(); toast("Asked! A grown-up will say yes in the Grown-ups area."); render(); } }
+  else if (a === "claim") { const r = S.rewards.find((x) => x.id === d.id); if (r && avail() >= r.cost) { S.claims.push({ id: "c" + Date.now(), rid: r.id, date: today(), at: new Date().toISOString(), status: "pending" }); save(); toast("Asked! A grown-up will say yes in the Grown-ups area."); render(); } }
   else if (a === "ptab") { U.ptab = d.v; render(); }
   else if (a === "plock") { U.parentOk = false; render(); }
-  else if (a === "approve") { const r = rec(d.id); r.writing.status = "approved"; addXP(20); checkBadges(); save(); toast("Approved. " + (CLOUD ? who() : "She") + " earned a star!"); render(); }
-  else if (a === "return") { const r = rec(d.id), n = ($("#note-" + d.id) || {}).value || ""; r.writing.status = "returned"; r.writing.note = n; save(); toast("Sent back with your note."); render(); }
-  else if (a === "okclaim" || a === "noclaim") { const cl = S.claims.find((x) => x.id === d.id); const r = S.rewards.find((x) => x.id === cl.rid); if (a === "okclaim") { if (avail() < (r ? r.cost : 0)) { toast("Not enough stars right now."); return; } S.spent += r ? r.cost : 0; cl.status = "approved"; } else cl.status = "declined"; save(); render(); }
+  else if (a === "approve") { const r = rec(d.id); r.writing.status = "approved"; r.writing.reviewedAt = new Date().toISOString(); addXP(20); checkBadges(); save(); toast("Approved. " + (CLOUD ? who() : "She") + " earned a star!"); render(); }
+  else if (a === "return") { const r = rec(d.id), n = ($("#note-" + d.id) || {}).value || ""; r.writing.status = "returned"; r.writing.note = n; r.writing.reviewedAt = new Date().toISOString(); save(); toast("Sent back with your note."); render(); }
+  else if (a === "okclaim" || a === "noclaim") { const cl = S.claims.find((x) => x.id === d.id); const r = S.rewards.find((x) => x.id === cl.rid); if (a === "okclaim") { if (avail() < (r ? r.cost : 0)) { toast("Not enough stars right now."); return; } S.spent += r ? r.cost : 0; cl.status = "approved"; cl.cost = r ? r.cost : 0; } else cl.status = "declined"; save(); render(); }
   else if (a === "delrw") { if (S.rewards.length > 1) { S.rewards = S.rewards.filter((r) => r.id !== d.id); if (S.goal === d.id) S.goal = S.rewards[0].id; save(); render(); } }
   else if (a === "addrw") { S.rewards.push({ id: "r" + Date.now(), name: "New reward", cost: 10, icon: "gift", note: "" }); save(); render(); }
   else if (a === "copybk") { const t = $("#bk"); try { navigator.clipboard.writeText(t.value).then(() => toast("Backup code copied."), () => { t.select(); toast("Press Ctrl+C to copy."); }); } catch (err) { t.select(); toast("Press Ctrl+C to copy."); } }
@@ -1883,13 +1972,14 @@ document.addEventListener("input", (e) => {
   else if (el.id === "mark") { S.starMark = Math.min(100, Math.max(50, +el.value || 80)); save(); }
 });
 document.addEventListener("change", (e) => {
+  if (CLOUD && e.target.id === "shared" && B) { B.setShared(e.target.checked); location.reload(); return; }
   const el = e.target, d = el.dataset;
   if (d.k && el.tagName === "SELECT") U.items[d.k].s[+d.i].val = el.value;
   else if (d.rw && el.tagName === "SELECT") { const r = S.rewards.find((x) => x.id === d.rw); if (r) { r.icon = el.value; save(); } }
 });
 document.addEventListener("submit", (e) => {
   const f = e.target.dataset.form; if (!f) return; e.preventDefault();
-  if (CLOUD && ["email", "consent", "addkid", "delkid", "delfam"].includes(f)) { cloudSubmit(f, e.target); return; }
+  if (CLOUD && ["email", "consent", "addkid", "delkid", "delfam", "pair"].includes(f)) { cloudSubmit(f, e.target); return; }
   if (f === "setpin") { const v = $("#pin1").value; if (/^\d{4}$/.test(v)) { S.pin = v; U.parentOk = true; save(); render(); } else toast("Use 4 digits."); }
   else if (f === "pin") { if ($("#pin2").value === S.pin) { U.parentOk = true; render(); } else toast("That PIN didn't match."); }
   else if (f === "newpin") { const v = $("#pin3").value; if (/^\d{4}$/.test(v)) { S.pin = v; save(); toast("PIN changed."); } }
@@ -1906,6 +1996,7 @@ try {
 }
 
 </script>
+<script src="config.js"></script>
 <script type="module" src="cloud.js"></script>
 </body>
 </html>
