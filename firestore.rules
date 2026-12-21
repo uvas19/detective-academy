@@ -3,35 +3,43 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function myEmail() { return request.auth.token.email.lower(); }
-    function invited() {
-      return signedIn() && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/allowlist/$(myEmail()));
+    function cfg() { return /databases/$(database)/documents/config/app; }
+    function openToAll() { return exists(cfg()) && get(cfg()).data.inviteOnly == false; }
+    function onList() {
+      return exists(/databases/$(database)/documents/allowlist/$(myEmail()))
+        && get(/databases/$(database)/documents/allowlist/$(myEmail())).data.invited == true;
     }
+    // Every family read and write checks this, so removing an email (or setting invited: false) cuts off access.
+    function allowed() { return signedIn() && request.auth.token.email_verified == true && (openToAll() || onList()); }
     function isMember(fid) {
-      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/families/$(fid)).data.members;
+      return allowed() && request.auth.uid in get(/databases/$(database)/documents/families/$(fid)).data.members;
     }
 
-    // Invite list: you add documents here by hand in the Firebase console (document ID = email, lowercase).
+    // App switch: config/app { inviteOnly: true | false }. Edit it in the Firebase console only.
+    match /config/{id} { allow get: if true; allow list, write: if false; }
+
+    // Invite list: document ID = email in lowercase, field invited: true. Edit in the console only.
+    // Anyone may check one exact address (that is how the email step works); nobody may list them.
     match /allowlist/{email} {
-      allow get: if signedIn() && myEmail() == email;
+      allow get: if true;
       allow list, write: if false;
     }
 
     match /users/{uid} {
-      allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if invited() && request.auth.uid == uid
-        && request.resource.data.familyId == uid;
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if allowed() && request.auth.uid == uid && request.resource.data.familyId == uid;
     }
 
     match /families/{fid} {
-      allow create: if invited() && fid == request.auth.uid
+      allow create: if allowed() && fid == request.auth.uid
         && request.resource.data.members.keys().hasOnly([request.auth.uid])
         && request.resource.data.members[request.auth.uid] == 'owner';
-      allow read: if signedIn() && request.auth.uid in resource.data.members;
-      allow update: if signedIn() && request.auth.uid in resource.data.members
+      allow read: if allowed() && request.auth.uid in resource.data.members;
+      allow update: if allowed() && request.auth.uid in resource.data.members
         && request.resource.data.members == resource.data.members
         && request.resource.data.owner == resource.data.owner;
-      allow delete: if signedIn() && resource.data.members[request.auth.uid] == 'owner';
+      allow delete: if allowed() && resource.data.members[request.auth.uid] == 'owner';
 
       match /kids/{kid} {
         allow read, delete: if isMember(fid);
